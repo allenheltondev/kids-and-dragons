@@ -35,7 +35,7 @@ import { CampTreasures } from "./CampActivities";
  * none of the camp is in the journal chunk, let alone the first paint.
  */
 
-import { useEffect, useId, useReducer, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { bookKitChanges, friendsOut } from "@kad/shared";
 import type { BookKitState, CampFriendCard, ClientIntent, HeroKitView, JournalCrewCamp, JournalFriend, JournalKit, JournalResponse, PartyMember, ResolvedCharacter, RunState } from "@kad/shared";
@@ -47,6 +47,8 @@ import { StillCamp } from "../world/StillCamp";
 import { campLayoutFor } from "../world/lobby-camp";
 import { campBackdropFamily } from "../world/camp-backdrop";
 import { pieceName } from "../world/camp-scene";
+import { CampGames } from "./CampGames";
+import { campGameCatalog } from "../games/camp-game-catalog";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { loadPlayerDeviceToken } from "../store/persistence";
 import { journalKitState, loadKitQueue, withQueuedKit } from "../store/kit-queue";
@@ -64,6 +66,13 @@ export interface CampPaneProps {
   /** A kit the server answered with, for the book's copy. */
   onKit: ApplyKit;
 }
+
+/**
+ * Which games are finished. None is yet, so production shows no Games button and
+ * a dev build shows the four as "still being made". A game flips to true here
+ * when its round lands.
+ */
+const GAME_OPTIONS = { finished: {}, production: !import.meta.env.DEV };
 
 /** px of grass under the picture's band, so the names under the figures at its foot stay whole. */
 const FOOT_ROOM = 30;
@@ -270,11 +279,17 @@ function CrewCamp({
     setWords({ id: friend.id, text });
   };
 
+  const [playing, setPlaying] = useState(false);
+  const gameCatalog = useMemo(() => campGameCatalog(journal, { heroId: hero.id, crewId: crew.crew }), [journal, hero.id, crew.crew]);
+  const gameContext = useMemo(() => ({ heroId: hero.id, crewId: crew.crew }), [hero.id, crew.crew]);
+
   const pieces = Object.keys(crew.sources).sort((a, b) => pieceName(a).localeCompare(pieceName(b)));
   const startingOut = crew.camp.owned.length === 0 && crew.friends.length === 0 && crew.camp.grownBy.length === 0;
 
   return (
     <div ref={root} className="book-camp__body">
+      <CampGames catalog={gameCatalog} context={gameContext} options={GAME_OPTIONS} onOpenChange={setPlaying} />
+      <div className="book-camp__rest" hidden={playing}>
       {journal.heroes.length > 1 ? (
         <div className="book-camp__heroes" role="radiogroup" aria-label="Whose kit">
           {journal.heroes.map((h) => (
@@ -391,6 +406,7 @@ function CrewCamp({
 
         {pieces.length > 0 ? <CampTreasures pieces={pieces} sources={crew.sources} /> : null}
       </section>
+      </div>
     </div>
   );
 }

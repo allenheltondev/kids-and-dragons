@@ -1,0 +1,75 @@
+.camp-games__entry {
+  display: flex;
+  justify-content: center;
+  margin-block: 0.75rem;
+}
+.camp-games__open,
+.camp-games__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0.5rem 1rem;
+  font: inherit;
+}
+.camp-games {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  margin-inline: auto;
+}
+.camp-games__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.camp-games__title {
+  margin: 0;
+  font-family: var(--kad-font-display);
+  font-size: 1.2em;
+}
+.camp-games__message,
+.camp-games__soon {
+  margin: 0;
+}
+.camp-games__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.camp-games__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 0.75rem 0.5rem;
+  font: inherit;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.camp-games__card.is-unavailable {
+  opacity: 0.7;
+}
+.camp-games__name {
+  font-weight: 700;
+}
+.camp-games__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+@media (max-width: 359px) {
+  .camp-games__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

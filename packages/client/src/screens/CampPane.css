@@ -322,3 +322,11 @@
     display: none;
   }
 }
+
+/* Camp's own page steps aside while Games is open; its edits are kept as they were. */
+.book-camp__rest {
+  display: contents;
+}
+.book-camp__rest[hidden] {
+  display: none;
+}
