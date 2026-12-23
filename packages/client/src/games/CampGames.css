@@ -1,0 +1,94 @@
+/* The Camp Games picker (#803): the Games entry, the four illustrated
+   choices, and the round controls. Phones draw one game per row; wider
+   screens draw two. */
+
+.camp-games {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.camp-games__title {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.camp-games__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A narrow phone draws one illustrated choice per row, whole. */
+@media (max-width: 599px) {
+  .camp-games__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.camp-games__game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+  min-inline-size: 0;
+  padding: 0.5em 0.4em;
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 25%, #5a4668aa, #231d35 78%);
+  border: 0.08em solid #ad8857aa;
+  border-radius: 1.1em 0.6em 1.1em 0.6em;
+  box-shadow: inset 0 0.15em #ffffff10, 0 0.3em 0.9em #0003;
+}
+
+.camp-games__art {
+  inline-size: min(100%, 9em);
+  block-size: auto;
+  border-radius: 0.6em;
+}
+
+.camp-games__game-title {
+  margin: 0;
+  font-size: 1em;
+}
+
+.camp-games__blurb,
+.camp-games__why,
+.camp-games__message,
+.camp-games__round {
+  margin: 0;
+  font-size: 0.9em;
+}
+
+.camp-games__why {
+  color: var(--kad-ink, #f4ecd8);
+}
+
+/* Every control is a thumb target, whatever the text size. */
+.camp-games__open,
+.camp-games__back,
+.camp-games__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-block-size: var(--kad-touch-min, 44px);
+  padding: 0.4em 0.9em;
+  font: inherit;
+  color: var(--kad-ink, #f4ecd8);
+  background: #3a2f4d;
+  border: 0.08em solid #ad8857aa;
+  border-radius: 0.8em;
+  cursor: pointer;
+}
+
+.camp-games__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

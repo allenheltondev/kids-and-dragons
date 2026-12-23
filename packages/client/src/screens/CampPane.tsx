@@ -35,10 +35,10 @@ import { CampTreasures } from "./CampActivities";
  * none of the camp is in the journal chunk, let alone the first paint.
  */
 
-import { useEffect, useId, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { bookKitChanges, friendsOut } from "@kad/shared";
-import type { BookKitState, CampFriendCard, ClientIntent, HeroKitView, JournalCrewCamp, JournalFriend, JournalKit, JournalResponse, PartyMember, ResolvedCharacter, RunState } from "@kad/shared";
+import type { BookKitState, CampFriendCard, ClientIntent, FieldGuide, HeroKitView, JournalCrewCamp, JournalFriend, JournalKit, JournalResponse, PartyMember, ResolvedCharacter, RunState } from "@kad/shared";
 import { Icon } from "./icons";
 import { FriendArt } from "./CampPanel";
 import { BookKit, kitArtUrls } from "./BookKit";
@@ -52,6 +52,12 @@ import { loadPlayerDeviceToken } from "../store/persistence";
 import { journalKitState, loadKitQueue, withQueuedKit } from "../store/kit-queue";
 import { bookKitStatus, clearBookKitNotes, editBookKit, onBookKit, pendingKitEdits, type ApplyKit } from "../store/book-kit-sync";
 import { warm } from "../sw/warm";
+import { campGameCatalog } from "../games/camp-game-catalog";
+import { CampGames } from "../games/CampGames";
+import { FINISHED_CAMP_GAMES, type GameShellScreen } from "../games/game-picker";
+import { useItems } from "../store";
+import { useOnline } from "../ui/useOnline";
+import { loadFieldGuide } from "./content";
 import "./CampPane.css";
 
 export interface CampPaneProps {
@@ -391,6 +397,58 @@ function CrewCamp({
 
         {pieces.length > 0 ? <CampTreasures pieces={pieces} sources={crew.sources} /> : null}
       </section>
+
+      <CampGamesSection journal={journal} heroId={hero.id} crewId={crew.crew} />
     </div>
+  );
+}
+
+/**
+ * The camp games (#803): a Games entry that opens the picker over the #802
+ * catalog of this crew's camp. The field guide content is fetched only once
+ * the picker is first opened — a quiet camp never requests it — and the
+ * shell's book context follows this hero and crew.
+ */
+function CampGamesSection({
+  journal,
+  heroId,
+  crewId,
+}: {
+  journal: JournalResponse;
+  heroId: string;
+  crewId: string | null;
+}): ReactElement {
+  const online = useOnline();
+  const items = useItems();
+  const [guide, setGuide] = useState<FieldGuide | null>(null);
+  const [opened, setOpened] = useState(false);
+  useEffect(() => {
+    if (!opened) return;
+    let live = true;
+    loadFieldGuide()
+      .then((g) => {
+        if (live) setGuide(g);
+      })
+      .catch(() => {
+        /* no guide content: the pools it would name read empty */
+      });
+    return () => {
+      live = false;
+    };
+  }, [opened]);
+  const catalog = useMemo(
+    () => campGameCatalog(journal, { fieldGuide: guide, items, heroId, crewId }),
+    [journal, guide, items, heroId, crewId],
+  );
+  const onScreen = useCallback((screen: GameShellScreen): void => {
+    if (screen !== "camp") setOpened(true);
+  }, []);
+  return (
+    <CampGames
+      catalog={catalog}
+      context={{ heroId, crewId }}
+      options={{ finished: FINISHED_CAMP_GAMES, production: import.meta.env.PROD, offline: !online }}
+      onScreen={onScreen}
+    />
   );
 }
