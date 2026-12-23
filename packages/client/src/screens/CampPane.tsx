@@ -55,6 +55,8 @@ import { loadPlayerDeviceToken } from "../store/persistence";
 import { journalKitState, loadKitQueue, withQueuedKit } from "../store/kit-queue";
 import { bookKitStatus, clearBookKitNotes, editBookKit, onBookKit, pendingKitEdits, type ApplyKit } from "../store/book-kit-sync";
 import { warm } from "../sw/warm";
+import { gameAvailability } from "../games/game-picker";
+import { requiredOfflineUrls } from "../games/offline-prep";
 import { campGameCatalog } from "../games/camp-game-catalog";
 import { CampGames } from "../games/camp-games-shell";
 import { loadFieldGuide } from "./content";
@@ -259,6 +261,18 @@ function CrewCamp({
     }, 1500);
     return () => clearTimeout(timer);
   }, [fresh, crew.crew, hero.id]);
+
+  /*
+   * Camp Games offline (#804): with a signal, keep the art the games the household can play
+   * would draw (the spoiler-safe catalog only, never a campaign's art), through the same worker
+   * cache and limits as the camp's own. A game's lazy code joins `gameCode` when it is split out.
+   */
+  useEffect(() => {
+    if (!fresh || !guide) return;
+    const availableGameIds = gameAvailability(gamesCatalog).filter((g) => g.available).map((g) => g.id);
+    const urls = requiredOfflineUrls({ catalog: gamesCatalog, availableGameIds, gameCode: {}, householdId: "" });
+    void warm(urls.filter((u) => u.startsWith("/")), { essential: true });
+  }, [fresh, guide, crew.crew, hero.id]);
 
   // Seated at a live game: in downtime its Camp panel is her editor (book-table.tsx).
   const table = useBookTable(hero.id);
