@@ -47,6 +47,7 @@ import { StillCamp } from "../world/StillCamp";
 import { campLayoutFor } from "../world/lobby-camp";
 import { campBackdropFamily } from "../world/camp-backdrop";
 import { pieceName } from "../world/camp-scene";
+import { CampGames } from "./CampGames";
 import { CharacterPortrait } from "./CharacterPortrait";
 import { loadPlayerDeviceToken } from "../store/persistence";
 import { journalKitState, loadKitQueue, withQueuedKit } from "../store/kit-queue";
@@ -388,6 +389,8 @@ function CrewCamp({
             {crew.friends.length > out.length ? <p className="book-camp__from">Your crew's friends take turns at camp.</p> : null}
           </section>
         ) : null}
+
+        <CampGames journal={journal} heroId={hero.id} crewId={crew.crew} />
 
         {pieces.length > 0 ? <CampTreasures pieces={pieces} sources={crew.sources} /> : null}
       </section>

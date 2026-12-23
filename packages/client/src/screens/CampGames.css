@@ -1,0 +1,85 @@
+.camp-games {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.camp-games__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.camp-games__title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.camp-games__open,
+.camp-games__close,
+.camp-games__again,
+.camp-games__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 44px;
+  padding: 0.4rem 0.9rem;
+  border-radius: 0.8rem;
+  font: inherit;
+}
+
+.camp-games__message {
+  margin: 0;
+}
+
+.camp-games__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.camp-games__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem;
+  text-align: center;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.camp-games__card.is-away {
+  opacity: 0.75;
+}
+
+.camp-games__art {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.6rem;
+}
+
+.camp-games__name {
+  font-weight: 700;
+}
+
+.camp-games__blurb {
+  font-size: 0.85rem;
+}
+
+/* Narrow phones: one column, so a card never squeezes its words. */
+@media (max-width: 359px) {
+  .camp-games__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
