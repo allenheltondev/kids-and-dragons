@@ -220,6 +220,12 @@ export function hasIcon(name: string): boolean {
   return PAINTED_ART[key] !== undefined || GLYPHS[key] !== undefined;
 }
 
+/** What `name` draws: two names with the same answer are one picture. */
+export function iconPicture(name: string): string {
+  const key = ALIASES[name] ?? name;
+  return PAINTED_ART[key] ?? (GLYPHS[key] === undefined ? "unknown" : key);
+}
+
 export const statIcon = (stat: StatId): string => stat;
 export const speciesIcon = (species: SpeciesId): string => species;
 export const classIcon = (klass: ClassId): string => klass;
