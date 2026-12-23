@@ -1,0 +1,80 @@
+/* Creature Concentration board (#812): phone-first, tap-only. */
+
+.concentration {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.concentration__status,
+.concentration__note,
+.concentration__done {
+  margin: 0;
+}
+
+.concentration__done {
+  font-family: var(--kad-font-display);
+}
+
+/*
+ * The board fits a phone: a responsive grid whose columns shrink to the
+ * width available. Cards keep a square-ish shape and never overflow
+ * sideways; on a narrow phone the grid falls to fewer columns.
+ */
+.concentration__board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(4.5rem, 100%), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.concentration__cell {
+  display: flex;
+}
+
+.concentration__card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0.25rem;
+  border-radius: 0.5rem;
+  background: var(--kad-color-card-back, #3d5a80);
+  border: 0.12em solid var(--kad-color-card-edge, #22304a);
+  cursor: pointer;
+}
+
+.concentration__card.is-up {
+  background: var(--kad-color-card-face, #f4f1e8);
+}
+
+.concentration__card.is-matched {
+  border-color: var(--kad-color-match, #7fb069);
+  cursor: default;
+}
+
+.concentration__card:disabled {
+  opacity: 1; /* matched cards stay fully visible */
+}
+
+.concentration__back {
+  font-family: var(--kad-font-display);
+  font-size: 1.6em;
+  color: var(--kad-color-card-mark, #e8e4d8);
+}
+
+.concentration__art {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concentration * {
+    transition: none;
+    animation: none;
+  }
+}
