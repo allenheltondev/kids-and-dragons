@@ -1,0 +1,98 @@
+/* Creature Concentration round (#812): a fixed-column board that fits a
+   phone. The column count comes from the round (data-columns), so the whole
+   board stays on one small screen without scrolling; the width cap keeps
+   cards from stretching huge on a TV. */
+
+.concentration {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.concentration__note,
+.concentration__done {
+  margin: 0;
+}
+
+.concentration__board {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  inline-size: 100%;
+  max-inline-size: 34rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.concentration__board[data-columns="3"] {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.concentration__board[data-columns="4"] {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.concentration__cell {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.concentration__card {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 3 / 4;
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  min-inline-size: 0;
+  padding: 0.25rem;
+  overflow: hidden;
+}
+
+.concentration__card--matched {
+  outline: 0.15em solid currentColor;
+  outline-offset: -0.15em;
+}
+
+.concentration__picture {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  object-fit: contain;
+}
+
+.concentration__name {
+  font-family: var(--kad-font-display);
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+/* The card back: a woven pattern with no picture and no name on it. */
+.concentration__back {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 0.4rem;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 0.5rem, rgb(255 255 255 / 0.14) 0.5rem 0.65rem),
+    repeating-linear-gradient(-45deg, transparent 0 0.5rem, rgb(255 255 255 / 0.14) 0.5rem 0.65rem),
+    var(--kad-panel, #4a3b6b);
+  border: 0.12em solid rgb(255 255 255 / 0.35);
+}
+
+.concentration__matched-mark {
+  position: absolute;
+  inset-block-start: 0.15rem;
+  inset-inline-end: 0.15rem;
+  display: flex;
+  padding: 0.1rem;
+  border-radius: 50%;
+  background: var(--kad-panel, #4a3b6b);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concentration * {
+    transition: none;
+    animation: none;
+  }
+}
