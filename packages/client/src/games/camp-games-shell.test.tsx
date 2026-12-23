@@ -68,13 +68,15 @@ describe("CampGames shell (#803)", () => {
     const imgs = [...container.querySelectorAll("img")].map((img) => img.getAttribute("src"));
     expect(imgs.length).toBeGreaterThan(0);
     expect(imgs.every((src) => ["/assets/a.webp", "/assets/b.webp", "/assets/c.webp"].includes(src ?? ""))).toBe(true);
-    expect(screen.getAllByText("This game is still being made.")).toHaveLength(4);
+    expect(screen.getAllByText("This game is still being made.")).toHaveLength(3);
+    expect(screen.getByRole("button", { name: "Play Creature Concentration" })).toBeTruthy();
   });
 
   it("hides unfinished games in production", () => {
-    expect(visibleCampGames(CAMP_GAMES, true)).toEqual([]);
+    expect(visibleCampGames(CAMP_GAMES, true).map((g) => g.id)).toEqual(["concentration"]);
     const { container } = render(<CampGames catalog={catalog()} production />);
-    expect(container.firstChild).toBeNull();
+    expect(container.firstChild).not.toBeNull();
+    cleanup();
     const cleaned = vi.fn();
     render(<CampGames catalog={catalog()} games={[sampleGame(cleaned), ...CAMP_GAMES]} production />);
     openGames();

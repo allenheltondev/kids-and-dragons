@@ -79,9 +79,10 @@ export function isRevealed(state: ConcentrationState, index: number): boolean {
   return !!card && (state.faceUp.includes(index) || state.matched.includes(card.picture.id));
 }
 
-/** Accessible label: face-down cards never reveal the picture's name. */
+/** Accessible label: face-down cards give their position but never the picture's name. */
 export function cardLabel(state: ConcentrationState, index: number): string {
   const card = state.cards[index];
   if (!card) return "";
-  return isRevealed(state, index) ? card.picture.name : "Face-down card";
+  const position = `Card ${String(index + 1)}`;
+  return isRevealed(state, index) ? `${position}, ${card.picture.name}` : `${position}, face down`;
 }

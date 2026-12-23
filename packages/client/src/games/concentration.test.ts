@@ -40,6 +40,9 @@ describe("concentration (#812)", () => {
     expect(m.faceUp).toEqual([a, b]); expect(m.matched).toEqual([]);
     expect(flipConcentration(m, c!)).toEqual(m);
     expect(settleConcentration(settleConcentration(m))).toMatchObject({ faceUp: [] });
+    const [a2] = [idx(s, ids[0]!)[1]!];
+    const again = flipConcentration(flipConcentration(settleConcentration(m), a!), a2);
+    expect(again.matched).toEqual([ids[0]]); expect(again.faceUp).toEqual([]);
     expect(settleConcentration(s)).toBe(s);
   });
   it("match stays visible and cannot be reflipped; final pair completes", () => {
@@ -48,13 +51,24 @@ describe("concentration (#812)", () => {
     expect(s.matched).toEqual(ids); expect(s.faceUp).toEqual([]); expect(isComplete(s)).toBe(true);
     expect(flipConcentration(s, 0)).toBe(s);
   });
+  it("tapping a matched card mid-game changes nothing", () => {
+    let s = deal(3); const ids = [...new Set(s.cards.map((c) => c.picture.id))];
+    const [x, y] = idx(s, ids[0]!); s = flipConcentration(flipConcentration(s, x!), y!);
+    expect(flipConcentration(s, x!)).toBe(s);
+    expect(flipConcentration(flipConcentration(s, x!), y!)).toBe(s);
+  });
   it("face-down names are hidden from labels", () => {
     const s = deal(); const a = 0;
-    expect(cardLabel(s, a)).toBe("Face-down card");
-    expect(cardLabel(flipConcentration(s, a), a)).toBe(s.cards[a]!.picture.name);
+    expect(cardLabel(s, a)).toBe("Card 1, face down");
+    expect(cardLabel(s, a)).toMatch(/^Card \d+, face down$/);
+    expect(cardLabel(flipConcentration(s, a), a)).toBe(`Card 1, ${s.cards[a]!.picture.name}`);
   });
   it("replay re-deals fresh state", () => {
-    const s = flipConcentration(deal(), 0);
-    expect(deal().faceUp).toEqual([]); expect(s.faceUp).toEqual([0]);
+    let s = deal(2); const ids = [...new Set(s.cards.map((c) => c.picture.id))];
+    for (const id of ids) { const [x, y] = idx(s, id); s = flipConcentration(flipConcentration(s, x!), y!); }
+    expect(s.matched).toHaveLength(2);
+    const fresh = deal(2);
+    expect(fresh.matched).toEqual([]); expect(fresh.faceUp).toEqual([]);
+    expect(isComplete(fresh)).toBe(false);
   });
 });
