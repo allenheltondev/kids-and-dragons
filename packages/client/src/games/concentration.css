@@ -1,0 +1,102 @@
+/* Creature Concentration (#812): the whole board on a phone, upright or sideways. */
+
+.concentration {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.concentration__board {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 0.4rem;
+  box-sizing: border-box;
+  /* As wide as the pane, but never so wide that square cards run past the screen's height. */
+  inline-size: min(100%, 30rem, calc(70dvh * var(--columns) / var(--rows)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.concentration__card {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: 0.15rem solid #ad885777;
+  border-radius: 0.6rem;
+  background: linear-gradient(#3c2d42, #20192f);
+  color: #f3ddb3;
+  font: inherit;
+  cursor: pointer;
+  /* A quick second tap is a tap, not a zoom. */
+  touch-action: manipulation;
+}
+
+.concentration__card.is-up {
+  background: #f3ddb3;
+  color: #20192f;
+}
+
+/* Matched is a thicker double border and a tick, never colour alone (spec §11). */
+.concentration__card.is-matched {
+  border: 0.3rem double #20192f;
+}
+
+.concentration__face {
+  position: absolute;
+  inset: 0.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.concentration__picture {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.concentration__back {
+  font-family: var(--kad-font-display);
+  font-size: 1.8em;
+}
+
+.concentration__word {
+  overflow-wrap: anywhere;
+  font-size: 0.85em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.concentration__tick {
+  position: absolute;
+  inset-block-end: 0.15rem;
+  inset-inline-end: 0.15rem;
+}
+
+.concentration__status {
+  margin: 0;
+  text-align: center;
+}
+
+/* Held open so nothing below moves under a finger when the button comes and goes. */
+.concentration__action {
+  min-block-size: var(--kad-touch-min, 2.75rem);
+}
+
+.concentration__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.concentration__size[aria-pressed="true"] {
+  border-width: 0.25rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
