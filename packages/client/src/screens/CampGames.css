@@ -1,0 +1,45 @@
+.camp-games__bar { display: flex; justify-content: flex-end; padding: 0.5rem 0.75rem 0; }
+.camp-games { padding: 0.75rem; }
+.camp-games__head { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.camp-games__title { margin: 0; flex: 1 1 auto; min-inline-size: 0; overflow-wrap: anywhere; }
+.camp-games__open,
+.camp-games__back,
+.camp-games__ctl {
+  min-inline-size: var(--kad-touch-min, 2.75rem);
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  padding: 0.2em 1em;
+  border: 1px solid #ffd36e;
+  border-radius: 999px;
+  background: #ffd36e;
+  color: #2b1d05;
+  font: inherit;
+  font-weight: 700;
+}
+.camp-games__message { margin: 0.75rem 0; overflow-wrap: anywhere; }
+.camp-games__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: 0.75rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.camp-games__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0.5rem;
+  border: 2px solid #ffd36e;
+  border-radius: 0.75rem;
+  background: #3a2d14;
+  color: #fff1cf;
+  font: inherit;
+  text-align: start;
+}
+.camp-games__card--off { opacity: 0.7; border-style: dashed; }
+.camp-games__art { inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.5rem; background: #2b1d05; }
+.camp-games__name { font-weight: 700; }
+.camp-games__blurb { font-size: 0.9em; overflow-wrap: anywhere; }
+.camp-games__controls { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; }
