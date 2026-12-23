@@ -29,6 +29,11 @@ import type { ReactElement } from "react";
 import { campMomentKind } from "@kad/shared";
 import type { JournalFinishedCampaign, JournalResponse, PartyMember, ResolvedCharacter } from "@kad/shared";
 import { navigate } from "../router";
+import { campGameCatalog } from "../games/camp-game-catalog";
+import { CAMP_GAME_CODE } from "../games/game-code";
+import { gameAvailability } from "../games/game-picker";
+import { requiredOfflineUrls } from "../games/offline-prep";
+import { loadIdentity } from "../store/persistence";
 import { isPromptForPlayer, useGameStore, useItems, useWorld } from "../store";
 import { usePresenceBeat } from "../sync/presence-beat";
 import { useReconnectOnWake } from "../sync/wake-reconnect";
@@ -198,7 +203,13 @@ export function JournalScreen(): ReactElement {
       const found = Object.keys(journal.fieldGuide);
       // And the quiz's pictures as this device draws them (docs/trivia.md §3.5): a place's copy, a class's gear portrait.
       const quiz = quizOfflineArt(guide, found);
-      void warm([...new Set([...offlineArtFor(useGameStore.getState().world, guide, found), ...quiz, ...heroes])], { essential: true });
+      // And what a Camp Game needs to start with no signal (#804): lazy code of the games the book
+      // can play, and the art they deal, only from this household's finds, never a whole campaign.
+      // Through the same worker caches and budgets as the rest.
+      const catalog = campGameCatalog(journal, { fieldGuide: guide });
+      const availableGameIds = gameAvailability(catalog).filter((game) => game.available).map((game) => game.id);
+      const games = requiredOfflineUrls({ catalog, availableGameIds, gameCode: CAMP_GAME_CODE, householdId: loadIdentity().householdId ?? "" });
+      void warm([...new Set([...offlineArtFor(useGameStore.getState().world, guide, found), ...quiz, ...heroes, ...games])], { essential: true });
     });
     return () => {
       live = false;
