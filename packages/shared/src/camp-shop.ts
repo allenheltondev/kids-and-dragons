@@ -65,6 +65,17 @@ export function campPieceLabel(pieceId: CampPieceId): string {
 }
 
 /**
+ * A crew piece's name on the screens: "Crew banner", "Cookfire", "Gemfall
+ * trophy" (a trophy names its `campaign`), else `campPieceLabel`.
+ */
+export function campPieceName(pieceId: CampPieceId, campaign?: string | null): string {
+  if (pieceId === "kept_crew_banner") return "Crew banner";
+  if (pieceId === "cookfire_pot") return "Cookfire";
+  if (campaign) return `${campaign.charAt(0).toUpperCase()}${campaign.slice(1)} trophy`;
+  return campPieceLabel(pieceId);
+}
+
+/**
  * The shop a crew at `stage` sees: the catalog's own list for that stage, or
  * the nearest below it, since a later stage may not have one written yet.
  */
