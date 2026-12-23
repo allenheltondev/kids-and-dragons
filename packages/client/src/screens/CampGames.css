@@ -1,0 +1,136 @@
+/*
+ * The Camp Games panel (#803): the Games entry in the Camp tray, the picker's
+ * four illustrated choices and the playing frame. On a narrow phone the
+ * choices stack in one column and the controls wrap, so nothing is cut off
+ * (docs/accessibility.md: rows that can exceed a small phone must wrap).
+ */
+
+/* As a direct child of the Camp pane, keep the body's measure and rhythm. */
+.book-camp > .camp-games {
+  max-inline-size: 44rem;
+  margin-inline: auto;
+  margin-block-end: 0.9rem;
+}
+
+.camp-games {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.camp-games__title {
+  margin: 0;
+  font-family: var(--kad-font-display);
+  font-size: 1.3em;
+}
+
+.camp-games__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  align-self: flex-start;
+}
+
+.camp-games__button {
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  padding: 0.35em 1em;
+  border: 0.1em solid #ad885777;
+  border-radius: 999px;
+  background: linear-gradient(#3c2d42, #20192f);
+  color: #f3ddb3;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.camp-games__list {
+  display: grid;
+  /* One column on a narrow phone, more only when they genuinely fit. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.camp-games__game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  inline-size: 100%;
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  padding: 0.6em;
+  border: 0.1em solid #ad885777;
+  border-radius: 0.9em;
+  background: linear-gradient(#3c2d42, #20192f);
+  color: #f3ddb3;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.camp-games__art {
+  inline-size: 5rem;
+  block-size: 5rem;
+  object-fit: contain;
+}
+
+.camp-games__art--fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camp-games__game-title {
+  font-weight: 700;
+}
+
+.camp-games__blurb {
+  font-size: 0.9em;
+}
+
+.camp-games__note {
+  font-size: 0.85em;
+  color: #e8c9a0;
+}
+
+.camp-games__message {
+  margin: 0;
+  padding: 0.5em 0.75em;
+  border-radius: 0.6em;
+  background: #20192f;
+  color: #f3ddb3;
+}
+
+.camp-games__round {
+  margin: 0;
+  font-weight: 700;
+}
+
+.camp-games__stage {
+  min-block-size: 6rem;
+  border: 0.1em dashed #ad885777;
+  border-radius: 0.9em;
+}
+
+/* A row of controls that can exceed a small phone wraps, never clips. */
+.camp-games__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 30rem) {
+  .camp-games__list {
+    grid-template-columns: 1fr;
+  }
+
+  .camp-games__controls {
+    flex-direction: column;
+  }
+
+  .camp-games__button {
+    inline-size: 100%;
+  }
+}

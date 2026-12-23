@@ -52,6 +52,7 @@ import { loadPlayerDeviceToken } from "../store/persistence";
 import { journalKitState, loadKitQueue, withQueuedKit } from "../store/kit-queue";
 import { bookKitStatus, clearBookKitNotes, editBookKit, onBookKit, pendingKitEdits, type ApplyKit } from "../store/book-kit-sync";
 import { warm } from "../sw/warm";
+import CampGames from "./CampGames";
 import "./CampPane.css";
 
 export interface CampPaneProps {
@@ -109,6 +110,9 @@ export default function CampPane({ journal, fresh, hero, onHero, onKit }: CampPa
   }
   return (
     <Frame>
+      {/* The camp games (#803): the picker and the playing frame above the
+          camp, which keeps its own editing below, outside play as in play. */}
+      <CampGames journal={journal} heroId={hero.id} crewId={crew.crew} />
       <CrewCamp
         key={`${hero.id}:${crew.crew ?? ""}`}
         journal={journal}
