@@ -30,7 +30,10 @@ import { CampTreasures } from "./CampActivities";
  *     one the phone could not keep, says so.
  *
  * Named crew (a picker when her heroes sit with more than one), and a
- * first-visit word when there is nothing to show yet.
+ * first-visit word when there is nothing to show yet. The Camp Games picker
+ * (#803) sits in the crew's camp, fed by the spoiler-safe catalog (#802)
+ * for the selected hero and crew; unfinished games are hidden in
+ * production, and leaving a game returns here, to the same book context.
  * Lazy: JournalScreen loads this chunk the first time "Camp" is opened, so
  * none of the camp is in the journal chunk, let alone the first paint.
  */
@@ -38,7 +41,7 @@ import { CampTreasures } from "./CampActivities";
 import { useEffect, useId, useReducer, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { bookKitChanges, friendsOut } from "@kad/shared";
-import type { BookKitState, CampFriendCard, ClientIntent, HeroKitView, JournalCrewCamp, JournalFriend, JournalKit, JournalResponse, PartyMember, ResolvedCharacter, RunState } from "@kad/shared";
+import type { BookKitState, CampFriendCard, ClientIntent, FieldGuide, HeroKitView, JournalCrewCamp, JournalFriend, JournalKit, JournalResponse, PartyMember, ResolvedCharacter, RunState } from "@kad/shared";
 import { Icon } from "./icons";
 import { FriendArt } from "./CampPanel";
 import { BookKit, kitArtUrls } from "./BookKit";
@@ -52,6 +55,9 @@ import { loadPlayerDeviceToken } from "../store/persistence";
 import { journalKitState, loadKitQueue, withQueuedKit } from "../store/kit-queue";
 import { bookKitStatus, clearBookKitNotes, editBookKit, onBookKit, pendingKitEdits, type ApplyKit } from "../store/book-kit-sync";
 import { warm } from "../sw/warm";
+import { campGameCatalog } from "../games/camp-game-catalog";
+import { CampGames } from "../games/camp-games-shell";
+import { loadFieldGuide } from "./content";
 import "./CampPane.css";
 
 export interface CampPaneProps {
@@ -212,6 +218,20 @@ function CrewCamp({
     const timer = setTimeout(() => setWords(null), 5000);
     return () => clearTimeout(timer);
   }, [words]);
+
+  // The field-guide content names the household's finds for the Camp Games
+  // catalog (#802/#803). Missing content means no finds are named — never
+  // the full catalog — and the picker explains the missing download.
+  const [guide, setGuide] = useState<FieldGuide | null>(null);
+  const [guideMissing, setGuideMissing] = useState(false);
+  const loadGuide = (): void => {
+    try {
+      loadFieldGuide().then(setGuide, () => setGuideMissing(true));
+    } catch {
+      setGuideMissing(true);
+    }
+  };
+  const gamesCatalog = campGameCatalog(journal, { heroId: hero.id, crewId: crew.crew, fieldGuide: guide });
 
   const shown = serverKit ? withQueuedKit(serverKit, hero.id, queue) : null;
   const kit = shown ? kitView(shown, crew.crew) : null;
@@ -390,6 +410,8 @@ function CrewCamp({
         ) : null}
 
         {pieces.length > 0 ? <CampTreasures pieces={pieces} sources={crew.sources} /> : null}
+
+        <CampGames catalog={gamesCatalog} production={import.meta.env.PROD} downloadsMissing={guideMissing} onOpen={loadGuide} />
       </section>
     </div>
   );
