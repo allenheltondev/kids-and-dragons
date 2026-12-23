@@ -21,7 +21,10 @@ export function CampGames({ journal, heroId, crewId }: { journal: JournalRespons
   const [guide, setGuide] = useState<FieldGuide | null>(null);
   const [offline, setOffline] = useState(typeof navigator !== "undefined" && navigator.onLine === false);
 
+  const open = shell.screen !== "camp";
+  // Nothing is fetched until a child opens Games.
   useEffect(() => {
+    if (!open) return;
     let live = true;
     void loadFieldGuide().then((g) => live && setGuide(g)).catch(() => undefined);
     const toggle = (): void => setOffline(navigator.onLine === false);
@@ -32,7 +35,7 @@ export function CampGames({ journal, heroId, crewId }: { journal: JournalRespons
       window.removeEventListener("online", toggle);
       window.removeEventListener("offline", toggle);
     };
-  }, []);
+  }, [open]);
 
   // The hero or crew changed under us: the shell ends any round and keeps the new context.
   useEffect(() => {
