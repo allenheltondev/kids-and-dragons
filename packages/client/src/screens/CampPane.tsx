@@ -52,6 +52,7 @@ import { loadPlayerDeviceToken } from "../store/persistence";
 import { journalKitState, loadKitQueue, withQueuedKit } from "../store/kit-queue";
 import { bookKitStatus, clearBookKitNotes, editBookKit, onBookKit, pendingKitEdits, type ApplyKit } from "../store/book-kit-sync";
 import { warm } from "../sw/warm";
+import CampGames from "./CampGames";
 import "./CampPane.css";
 
 export interface CampPaneProps {
@@ -109,6 +110,7 @@ export default function CampPane({ journal, fresh, hero, onHero, onKit }: CampPa
   }
   return (
     <Frame>
+      <CampGames journal={journal} heroId={hero.id} crewId={crew.crew ?? null}>
       <CrewCamp
         key={`${hero.id}:${crew.crew ?? ""}`}
         journal={journal}
@@ -121,6 +123,7 @@ export default function CampPane({ journal, fresh, hero, onHero, onKit }: CampPa
         fresh={fresh}
         onKit={onKit}
       />
+      </CampGames>
     </Frame>
   );
 }
