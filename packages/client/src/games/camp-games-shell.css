@@ -1,0 +1,82 @@
+/* Camp Games picker and round controls (#803): tap-only, phone-first. */
+
+.camp-games {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.camp-games__title {
+  margin: 0;
+  font-family: var(--kad-font-display);
+  font-size: 1.15em;
+}
+
+.camp-games__note,
+.camp-games__reason {
+  margin: 0;
+}
+
+.camp-games__choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.camp-games__choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.camp-games__pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  padding: 0.6rem;
+  text-align: start;
+}
+
+.camp-games__pick:disabled {
+  opacity: 0.65;
+}
+
+.camp-games__art {
+  inline-size: 100%;
+  max-block-size: 6rem;
+  object-fit: contain;
+}
+
+.camp-games__pick-title {
+  font-family: var(--kad-font-display);
+}
+
+.camp-games__round-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.camp-games__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.camp-games__button {
+  min-block-size: var(--kad-touch-min, 2.75rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camp-games * {
+    transition: none;
+    animation: none;
+  }
+}
