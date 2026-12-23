@@ -33,6 +33,7 @@ export * from "./camp-record.js";
 export * from "./camp-shop.js";
 export * from "./camp-edit.js";
 export * from "./camp-friends.js";
+export * from "./camp-games-catalog.js";
 export * from "./camp-book.js";
 export * from "./hero-look.js";
 export * from "./look-unlocks.js";
