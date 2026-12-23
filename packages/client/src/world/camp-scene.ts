@@ -13,7 +13,7 @@
  * catalog's.
  */
 
-import { campPieceLabel, freshPieces, hotspotOptions, isPickable, kitAccent, shownAt, stageForPiece } from "@kad/shared";
+import { campPieceName, freshPieces, hotspotOptions, isPickable, kitAccent, shownAt, stageForPiece } from "@kad/shared";
 import type { CampView, HeroKitView, HotspotRule, PieceRule, RunState } from "@kad/shared";
 import { camp as campManifest } from "../../../../assets/manifest.json";
 import type { CampHotspot, CampLayout, CampMovingPart } from "./camp-layout";
@@ -79,11 +79,7 @@ export const pieceArt = (id: string): CampArtPiece | undefined => CREW_PIECE_ART
 
 /** A crew piece's name on screen: "Striped awning", "Crew banner", "Gemfall trophy". */
 export function pieceName(id: string): string {
-  if (id === "kept_crew_banner") return "Crew banner";
-  if (id === "cookfire_pot") return "Cookfire";
-  const trophy = pieceArt(id)?.campaign;
-  if (trophy) return `${trophy.charAt(0).toUpperCase()}${trophy.slice(1)} trophy`;
-  return campPieceLabel(id);
+  return campPieceName(id, pieceArt(id)?.campaign);
 }
 
 /** A hotspot's name on screen. */

@@ -118,4 +118,41 @@ describe("campGameCatalog (#802)", () => {
     // The result shares no objects the caller could mutate the book through.
     c.friends.forEach((f) => f.art && expect(Object.isFrozen(f.art)).toBe(false));
   });
+
+  describe("visible camp pieces from the stored shape", () => {
+    const hotspots = [
+      { id: "banner", kind: "banner_pole", stage: 1, default: "kept_crew_banner" },
+      { id: "fire", kind: "cookfire", stage: 2, default: "cookfire_pot" },
+      { id: "awn", kind: "awning", stage: 2 },
+      { id: "t1", kind: "trophy", stage: 2 },
+      { id: "t2", kind: "trophy", stage: 3 },
+    ];
+    const trophies = [{ id: "trophy_gemfall", campaign: "gemfall" }, { id: "trophy_moss", campaign: "moss" }];
+    const journalAt = (frameStage: number, placed: Record<string, string>, owned: string[], grownBy: string[]) => {
+      const b = book() as { camp: { crews: { camp: Record<string, unknown> }[] } };
+      Object.assign(b.camp.crews[0]!.camp, { frameStage, placed, owned, grownBy });
+      return b as never;
+    };
+    const ids = (j: never) => campGameCatalog({ journal: j, guide, hotspots, trophies }).pieces.map((p) => [p.id, p.name]);
+
+    it("a new crew shows its banner only", () => {
+      expect(ids(journalAt(1, {}, ["kept_crew_banner"], []))).toEqual([["kept_crew_banner", "Crew banner"]]);
+    });
+
+    it("a stage-2 crew shows banner, cookfire and its trophy", () => {
+      expect(ids(journalAt(2, {}, ["kept_crew_banner", "cookfire_pot"], ["gemfall"]))).toEqual([
+        ["kept_crew_banner", "Crew banner"],
+        ["cookfire_pot", "Cookfire"],
+        ["trophy_gemfall", "Gemfall trophy"],
+      ]);
+    });
+
+    it("lists a pick instead of the default it replaced, and not an unowned pick", () => {
+      expect(ids(journalAt(2, { fire: "find_big_pot", awn: "shop_unowned" }, ["find_big_pot"], [])).map(([id]) => id)).toEqual(["kept_crew_banner", "find_big_pot"]);
+    });
+
+    it("hides a trophy whose spot is not unlocked yet", () => {
+      expect(ids(journalAt(1, {}, [], ["gemfall"])).map(([id]) => id)).toEqual(["kept_crew_banner"]);
+    });
+  });
 });

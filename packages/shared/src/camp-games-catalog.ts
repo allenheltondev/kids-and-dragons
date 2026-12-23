@@ -14,6 +14,8 @@
  * `buddy` (one of the crew's friends, so it is also in `friends`).
  */
 
+import { hotspotsAt, shownAt, type HotspotRule } from "./camp-edit.js";
+import { campPieceName } from "./camp-shop.js";
 import type { FieldGuide, FieldGuideEntry } from "./field-guide.js";
 import type { JournalResponse } from "./types/protocol.js";
 
@@ -65,29 +67,27 @@ export interface CampGameCatalog {
   buddy: CampGameBuddy | null;
   /** Places (biomes, locations) the household has found. */
   settings: CampGameSetting[];
-  /** Pieces the chosen crew owns and has placed, by hotspot id order. */
+  /** Pieces the camp shows: the crew's placed picks, each unlocked spot's own piece and finished-campaign trophies. In hotspot order (placed picks by hotspot id when no hotspots are given). */
   pieces: CampGamePiece[];
 }
 
 export interface CampGameCatalogRequest {
   /** The saved book. Anything may be missing or malformed (an old save). */
   journal: Partial<JournalResponse> | null | undefined;
-  /** The Field Guide content, for names and pictures. Without it nothing can be named, so nothing is offered. */
+  /** The Field Guide content, for names and pictures. Without it no creature or setting can be named, so none is offered. */
   guide: Pick<FieldGuide, "entries"> | null | undefined;
   /** The crew whose camp is played: its id, or null for the household's first crew. */
   crew?: string | null;
+  /** The camp catalog's hotspots (`hotspots` of the frame), to find what each spot shows. Absent: only the crew's placed picks. */
+  hotspots?: readonly HotspotRule[];
+  /** The catalog's trophy pieces: `{ id, campaign }`. Needed to name a finished campaign's trophy. */
+  trophies?: readonly { id: string; campaign: string }[];
   /** The selected hero. Absent: no buddy. */
   heroId?: string | null;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
-
-/** "find_picnic_blanket" → "Picnic blanket": a piece has no authored name, so its id is read aloud. */
-function pieceName(id: string): string {
-  const words = id.replace(/^(find|shop|kept|trophy)_/, "").split(/[_\s]+/).filter(Boolean).join(" ");
-  return words === "" ? id : words.charAt(0).toUpperCase() + words.slice(1);
-}
 
 function entryItem(id: string, entry: FieldGuideEntry): CampGameItem {
   return { id, name: entry.title, art: isText(entry.art) ? { kind: "entry", ref: entry.art } : null };
@@ -146,11 +146,34 @@ export function campGameCatalog(request: CampGameCatalogRequest): CampGameCatalo
   const owned = Array.isArray(view["owned"]) ? new Set(view["owned"].filter(isText)) : new Set<string>();
   const placed = isRecord(view["placed"]) ? view["placed"] : {};
   const shown = new Set<string>();
-  for (const hotspot of Object.keys(placed).sort()) {
-    const id = placed[hotspot];
-    if (!isText(id) || !owned.has(id) || shown.has(id)) continue;
+  const add = (id: string, campaign?: string): void => {
+    if (shown.has(id)) return;
     shown.add(id);
-    out.pieces.push({ id, name: pieceName(id), art: { kind: "crew-piece", ref: id }, source: "crew" });
+    out.pieces.push({ id, name: campPieceName(id, campaign), art: { kind: "crew-piece", ref: id }, source: "crew" });
+  };
+  const hotspots = Array.isArray(request.hotspots) ? request.hotspots.filter((h): h is HotspotRule => isRecord(h) && isText(h.id) && isText(h.kind)) : null;
+  if (!hotspots) {
+    for (const hotspot of Object.keys(placed).sort()) {
+      const id = placed[hotspot];
+      if (isText(id) && owned.has(id)) add(id);
+    }
+    return out;
+  }
+  // What the camp screen shows: each spot unlocked at the frame stage, in order.
+  const stage = typeof view["frameStage"] === "number" ? view["frameStage"] : 1;
+  const picks: Record<string, string> = {};
+  for (const [spot, id] of Object.entries(placed)) if (isText(id) && owned.has(id)) picks[spot] = id;
+  const campaigns = (Array.isArray(view["grownBy"]) ? view["grownBy"] : []).filter(isText);
+  const trophyFor = (campaign: string) => (request.trophies ?? []).find((t) => isRecord(t) && t.campaign === campaign && isText(t.id));
+  let next = 0;
+  for (const h of hotspotsAt(hotspots, stage)) {
+    if (h.kind === "trophy") {
+      const t = campaigns.map(trophyFor).filter((x) => x !== undefined)[next++];
+      if (t) add(t.id, t.campaign);
+      continue;
+    }
+    const id = shownAt(h, picks);
+    if (id) add(id);
   }
   return out;
 }
