@@ -30,6 +30,7 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { DETAIL_STEP, useBackStep } from "../store/back-steps";
 import type { CampGameCatalog } from "./camp-game-catalog";
+import { HideAndSeekRound } from "./hide-and-seek-round";
 import "./camp-games-shell.css";
 
 /** Whether a game can be played with this catalog, and if not, why not — in kid-friendly words naming nothing undiscovered. */
@@ -89,12 +90,12 @@ export const CAMP_GAMES: readonly CampGameDefinition[] = [
     id: "hide-and-seek",
     title: "Hide and Seek",
     blurb: "Find your buddy hiding in a familiar place.",
-    finished: false,
+    finished: true,
     availability: (catalog) =>
       catalog.buddy && catalog.settings.length > 0
         ? { available: true }
         : { available: false, reason: "Your buddy needs a familiar place to hide. Visit somewhere new, then come back and play." },
-    render: () => stillBeingMade("Hide and Seek"),
+    render: (props) => <HideAndSeekRound {...props} />,
   },
   {
     id: "who-am-i",
