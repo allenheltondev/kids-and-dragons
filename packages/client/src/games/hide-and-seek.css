@@ -1,0 +1,60 @@
+/* Hide and Seek round (#806): the painting is the board, tap to search. */
+
+.hide-and-seek {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.hide-and-seek__goal {
+  margin: 0;
+  font-size: 1.05em;
+}
+
+.hide-and-seek__board {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.hide-and-seek__board:focus-visible {
+  outline: 3px solid var(--kad-focus, #ffd54f);
+  outline-offset: 2px;
+}
+
+.hide-and-seek__painting {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hide-and-seek__friend {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  max-inline-size: 40%;
+  max-block-size: 60%;
+  object-fit: contain;
+}
+
+.hide-and-seek__feedback {
+  margin: 0;
+  min-block-size: 1.5em;
+}
+
+.hide-and-seek__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hide-and-seek * {
+    transition: none;
+    animation: none;
+  }
+}
