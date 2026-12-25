@@ -1,0 +1,89 @@
+/* Hide and Seek (#806): one painting, tapped; phone-first, the picture is the whole round. */
+
+.hide-seek {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: stretch;
+}
+
+.hide-seek__feedback {
+  margin: 0;
+  text-align: center;
+}
+
+.hide-seek__stage {
+  position: relative;
+  inline-size: min(100%, calc(65vh * var(--hide-seek-aspect, 1.7778)));
+  aspect-ratio: var(--hide-seek-aspect, 1.7778);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.hide-seek__painting {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.hide-seek__figure {
+  position: absolute;
+  pointer-events: none;
+}
+
+.hide-seek__figure img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.hide-seek__figure--found {
+  animation: hide-seek-pop 360ms ease-out;
+}
+
+.hide-seek__hint-area {
+  position: absolute;
+  border: 3px dashed currentColor;
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.12);
+  pointer-events: none;
+}
+
+.hide-seek__ring {
+  position: absolute;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hide-seek__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.hide-seek__button {
+  min-block-size: var(--kad-touch-min, 2.75rem);
+}
+
+.hide-seek--still .hide-seek__figure--found {
+  animation: none;
+}
+
+@keyframes hide-seek-pop {
+  from { transform: scale(0.8); }
+  to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hide-seek__figure--found {
+    animation: none;
+  }
+}

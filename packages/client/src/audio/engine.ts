@@ -653,3 +653,8 @@ export function createAudioEngine(options: AudioEngineOptions = {}): AudioEngine
     },
   };
 }
+
+/** Whether this device left the sound switched off (the mute the engine itself saves). For games that need to know, not only to be silent. */
+export function soundSwitchedOff(): boolean {
+  return readPrefs(defaultStorage()).muted;
+}
