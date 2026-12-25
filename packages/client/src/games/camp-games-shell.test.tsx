@@ -68,18 +68,41 @@ describe("CampGames shell (#803)", () => {
     const imgs = [...container.querySelectorAll("img")].map((img) => img.getAttribute("src"));
     expect(imgs.length).toBeGreaterThan(0);
     expect(imgs.every((src) => ["/assets/a.webp", "/assets/b.webp", "/assets/c.webp"].includes(src ?? ""))).toBe(true);
-    expect(screen.getAllByText("This game is still being made.")).toHaveLength(4);
+    // Hide and Seek is finished (#806); the other three are still being made.
+    expect(screen.getAllByText("This game is still being made.")).toHaveLength(3);
   });
 
   it("hides unfinished games in production", () => {
-    expect(visibleCampGames(CAMP_GAMES, true)).toEqual([]);
-    const { container } = render(<CampGames catalog={catalog()} production />);
+    // Hide and Seek is finished (#806); the other three are hidden in production.
+    expect(visibleCampGames(CAMP_GAMES, true).map((game) => game.id)).toEqual(["hide-and-seek"]);
+    const { container } = render(<CampGames catalog={catalog()} games={CAMP_GAMES.filter((game) => !game.finished)} production />);
     expect(container.firstChild).toBeNull();
     const cleaned = vi.fn();
     render(<CampGames catalog={catalog()} games={[sampleGame(cleaned), ...CAMP_GAMES]} production />);
     openGames();
     expect(screen.getByRole("button", { name: "Play Sample Game" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /Hide and Seek/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /Hide and Seek/ })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Who Am I/ })).toBeNull();
+  });
+
+  it("starts a real Hide and Seek round from the picker, with the buddy and a visited place", () => {
+    const buddy = { id: "bun", name: "Bun", art: "/assets/cast/bun.webp", kind: "friend", source: "crew" } as CampGameEntry;
+    const place = { id: "biome.enchanted_woods", name: "Enchanted Woods", art: "/assets/biomes/enchanted_woods/portrait.webp", kind: "setting", source: "household" } as CampGameEntry;
+    const withBuddy: CampGameCatalog = { ...catalog(), friends: [buddy], buddy, settings: [place] };
+    render(<CampGames catalog={withBuddy} production />);
+    openGames();
+    fireEvent.click(screen.getByRole("button", { name: "Play Hide and Seek" }));
+    expect(screen.getByTestId("camp-games-round")).toBeTruthy();
+    expect(screen.getByTestId("hide-seek-round")).toBeTruthy();
+    expect(screen.getByText("Bun")).toBeTruthy();
+  });
+
+  it("Hide and Seek says what it needs when there is no buddy yet", () => {
+    render(<CampGames catalog={catalog()} production />);
+    openGames();
+    const button = screen.getByRole("button", { name: /Hide and Seek:/ }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(screen.getByText(/Your buddy needs a familiar place to hide/)).toBeTruthy();
   });
 
   it("explains missing discoveries and downloads in kid-friendly words, naming nothing undiscovered", () => {

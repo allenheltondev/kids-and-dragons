@@ -1,0 +1,111 @@
+/* Hide and Seek round (#806): a painting searched by tapping. The picture is
+   letterboxed inside its frame, never cropped, so every hiding place stays on
+   screen; the overlays are placed in the same fractions as hide-and-seek.ts. */
+
+.hide-seek {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.hide-seek__who {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hide-seek__who-art {
+  inline-size: 3rem;
+  block-size: 3rem;
+  object-fit: contain;
+}
+
+.hide-seek__who-text,
+.hide-seek__note,
+.hide-seek__feedback {
+  margin: 0;
+}
+
+.hide-seek__who-text {
+  font-family: var(--kad-font-display);
+}
+
+.hide-seek__picture-frame {
+  position: relative;
+  inline-size: 100%;
+  block-size: min(70vh, 36rem);
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: rgb(0 0 0 / 0.85);
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+
+.hide-seek__picture,
+.hide-seek__friend,
+.hide-seek__area,
+.hide-seek__ring {
+  position: absolute;
+  pointer-events: none;
+}
+
+.hide-seek__picture {
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.hide-seek__friend {
+  object-fit: contain;
+}
+
+.hide-seek__friend.is-found {
+  animation: hide-seek-reveal 0.45s ease-out;
+}
+
+.hide-seek__area {
+  border: 3px dashed rgb(255 236 150 / 0.9);
+  border-radius: 0.5rem;
+  background: rgb(255 236 150 / 0.16);
+}
+
+.hide-seek__ring {
+  inline-size: 3rem;
+  block-size: 3rem;
+  transform: translate(-50%, -50%);
+  border: 4px solid rgb(255 213 74);
+  border-radius: 50%;
+}
+
+.hide-seek__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hide-seek__button {
+  min-block-size: var(--kad-touch-min, 2.75rem);
+}
+
+.hide-seek__button:disabled {
+  opacity: 0.6;
+}
+
+@keyframes hide-seek-reveal {
+  from { transform: scale(0.85); }
+  to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hide-seek * {
+    transition: none;
+    animation: none;
+  }
+}
+
+html[data-motion="reduced"] .hide-seek * {
+  transition: none;
+  animation: none;
+}
