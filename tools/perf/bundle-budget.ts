@@ -407,7 +407,11 @@ const FIRST_PAINT_BUDGET_KB = 336;
 // the crossing and carry renderer. No new dependency; first paint stays 336KB.
 // 1919 -> 1923 for padding-aware NPC/prop sizing and shared load rigging.
 // Measured total 1922KB, with first paint still 336KB and 1KB of total slack.
-const TOTAL_BUDGET_KB = 1923;
+// 1923 -> 1952 for Camp Games (#801-#806): the spoiler-safe catalog, picker
+// shell and Hide and Seek round ride in the lazy CampPane chunk; first paint
+// is unchanged. Explicit feature cost, no dependency added. Verify against
+// the CI build measurement and tighten to measured + 2KB slack if it lands lower.
+const TOTAL_BUDGET_KB = 1952;
 
 function kb(bytes: number): number {
   return Math.round(bytes / 1024);
