@@ -1,0 +1,97 @@
+/* Hide and Seek round (#806): a painting to tap, a friend peeking out of it. */
+
+.hide-seek {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.hide-seek__find {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hide-seek__title {
+  margin: 0;
+  font-family: var(--kad-font-display);
+  font-size: 1.05em;
+}
+
+.hide-seek__friend-art {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  object-fit: contain;
+}
+
+.hide-seek__scene {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  max-block-size: 70vh;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  background: #1d2b1f;
+}
+
+.hide-seek__painting {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.hide-seek__peek,
+.hide-seek__found {
+  position: absolute;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.hide-seek__found {
+  animation: hide-seek-pop 0.5s ease-out;
+}
+
+.hide-seek__ring,
+.hide-seek__area {
+  position: absolute;
+  pointer-events: none;
+}
+
+.hide-seek__ring {
+  border: 0.2rem dashed rgba(255, 245, 200, 0.9);
+  border-radius: 50%;
+}
+
+.hide-seek__area {
+  border: 0.15rem dashed rgba(255, 245, 200, 0.7);
+  border-radius: 0.4rem;
+  background: rgba(255, 245, 200, 0.18);
+}
+
+.hide-seek__feedback,
+.hide-seek__none {
+  margin: 0;
+  font-size: 1.05em;
+}
+
+.hide-seek__hint {
+  align-self: flex-start;
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  padding-inline: 1rem;
+}
+
+.hide-seek--still .hide-seek__found,
+html[data-motion="reduced"] .hide-seek__found {
+  animation: none;
+}
+
+@keyframes hide-seek-pop {
+  from { transform: scale(0.6); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
