@@ -742,6 +742,13 @@ on this phone, will share when you're back online", and sends it when the signal
 - **First visit.** With no camp in the saved book (a copy from before the camp, or a first read
   that failed), the tray says to open the book once with a signal; with no hero, to make one in the
   next game; a camp with nothing in it yet says finds and friends show up there.
+- **Games** (#801, #803). A button over the camp opens four pictured games for the hero and crew
+  that were open; back goes round → picker → camp, and the camp is as it was left (kit editing is
+  outside play, and no game changes the camp). A game that cannot be played says why: something
+  still to be found, not on this device (offline), or still being built. A production build leaves
+  unbuilt games out, and the button with them while none is built. A game joins by adding itself
+  to `CAMP_GAME_MODULES` (`packages/client/src/games/camp-game.ts`); its delayed actions go through
+  the round's `later`, so a replay, an exit or another crew cancels them.
 
 ## 8. Movement: a camp that is alive
 

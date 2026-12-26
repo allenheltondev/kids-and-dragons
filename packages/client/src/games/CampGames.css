@@ -1,0 +1,109 @@
+/*
+ * Games from Camp (#803). Inside the Camp pane, sized in em like it; two
+ * cards across a narrow phone, four across where there is room.
+ */
+
+.camp-games {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-inline-size: 0;
+}
+
+.camp-games__entry,
+.camp-games__screen {
+  inline-size: 100%;
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+
+.camp-games__screen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.camp-games__title {
+  margin: 0;
+  font-family: var(--kad-font-display);
+  font-size: 1.3em;
+}
+
+.camp-games__crew {
+  margin: 0;
+  color: var(--kad-muted, #c8c0e8);
+  font-size: 0.9rem;
+}
+
+.camp-games__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.camp-games__list > li {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.camp-games__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  padding: 0.5em;
+  font: inherit;
+  color: var(--kad-ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: linear-gradient(#2e2440, #221b31);
+  border: 0.12em solid #ad8857aa;
+  border-radius: 1.1em 0.6em 1.1em 0.6em;
+  cursor: pointer;
+}
+/* Waiting is a dashed edge and words, never a faded look alone (spec §11). */
+.camp-games__card.is-waiting {
+  border-style: dashed;
+}
+.camp-games__card.is-waiting .camp-games__art {
+  filter: saturate(0.35);
+}
+
+.camp-games__art {
+  inline-size: 100%;
+  max-inline-size: 11rem;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+}
+
+.camp-games__name {
+  font-weight: 800;
+}
+
+.camp-games__words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+  font-size: 0.85rem;
+}
+
+.camp-games__why {
+  color: #ffe3a1;
+}
+
+.camp-games__said {
+  margin: 0;
+  font-weight: 700;
+}
+
+.camp-games__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}

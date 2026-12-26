@@ -29,6 +29,9 @@ import { CampTreasures } from "./CampActivities";
  *     says "saving" (owner, 2026-11-07); only a pick the server refused, or
  *     one the phone could not keep, says so.
  *
+ * **Games** (#803; games/CampGames.tsx) open over the camp and come back to
+ * it, hero and crew as they were.
+ *
  * Named crew (a picker when her heroes sit with more than one), and a
  * first-visit word when there is nothing to show yet.
  * Lazy: JournalScreen loads this chunk the first time "Camp" is opened, so
@@ -52,6 +55,7 @@ import { loadPlayerDeviceToken } from "../store/persistence";
 import { journalKitState, loadKitQueue, withQueuedKit } from "../store/kit-queue";
 import { bookKitStatus, clearBookKitNotes, editBookKit, onBookKit, pendingKitEdits, type ApplyKit } from "../store/book-kit-sync";
 import { warm } from "../sw/warm";
+import { CampGames } from "../games/CampGames";
 import "./CampPane.css";
 
 export interface CampPaneProps {
@@ -109,18 +113,20 @@ export default function CampPane({ journal, fresh, hero, onHero, onKit }: CampPa
   }
   return (
     <Frame>
-      <CrewCamp
-        key={`${hero.id}:${crew.crew ?? ""}`}
-        journal={journal}
-        crews={camp.crews}
-        crew={crew}
-        onCrew={chooseCrew}
-        hero={hero}
-        onHero={onHero}
-        serverKit={camp.kits[hero.id] ?? null}
-        fresh={fresh}
-        onKit={onKit}
-      />
+      <CampGames journal={journal} heroId={hero.id} crewId={crew.crew}>
+        <CrewCamp
+          key={`${hero.id}:${crew.crew ?? ""}`}
+          journal={journal}
+          crews={camp.crews}
+          crew={crew}
+          onCrew={chooseCrew}
+          hero={hero}
+          onHero={onHero}
+          serverKit={camp.kits[hero.id] ?? null}
+          fresh={fresh}
+          onKit={onKit}
+        />
+      </CampGames>
     </Frame>
   );
 }

@@ -16,6 +16,7 @@ import { makeRules } from "../../../shared/src/test-fixtures";
 import { makeCharacter, makeMember, makeState } from "../testing/fixtures";
 import { useGameStore } from "../store";
 import { getFieldGuideDiscoveries, setFieldGuideDiscoveries } from "../store/field-guide-discoveries";
+import { runBackStep } from "../store/back-steps";
 import { currentRoute, navigate } from "../router";
 import { JournalScreen, savedWhen } from "./JournalScreen";
 import { resetFieldGuideCache, resetTriviaContentCache } from "./content";
@@ -139,6 +140,23 @@ describe("JournalScreen", () => {
     await waitFor(() => expect(Object.keys(getFieldGuideDiscoveries())).toEqual(["biome.sunward_fields"]));
     unmount();
     expect(getFieldGuideDiscoveries()).toEqual({});
+  });
+
+  it("opens Games from Camp, and back returns to that camp rather than the pane before it (#803)", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ version: 1, entries: {} })));
+    resetFieldGuideCache();
+    const view = { revision: 1, frameStage: 1, grownBy: [], dashCash: 0, owned: [], placed: {}, friends: [], shopOpen: false };
+    mount(journal({ camp: { crews: [{ crew: null, name: "The Otter Crew", camp: view, friends: [], sources: {} }], kits: {} } } as unknown as Partial<JournalResponse>));
+    await user.click(await screen.findByRole("button", { name: "Camp" }));
+    await user.click(await screen.findByRole("button", { name: "Games" }));
+    expect(screen.getByRole("heading", { name: "Games" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "The Otter Crew's camp" })).toBeNull();
+    act(() => { runBackStep(); });
+    expect(screen.getByRole("heading", { name: "The Otter Crew's camp" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Camp" }).getAttribute("aria-pressed")).toBe("true");
+    vi.unstubAllGlobals();
+    resetFieldGuideCache();
   });
 
   it("goes home to join or host a game from the tray", async () => {
