@@ -1,0 +1,111 @@
+/*
+ * Games from Camp (#803): the picker's four choices and a game's shared
+ * controls, inside the Camp pane's scroller. Narrow first: one column on a
+ * phone, more only where each choice keeps its width.
+ */
+
+.camp-games {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-inline-size: 44rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+.camp-games__title {
+  margin: 0;
+  font-family: var(--kad-font-display);
+  font-size: 1.3em;
+}
+
+.camp-games__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.camp-games__busy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75em;
+}
+
+.camp-games__said {
+  margin: 0;
+  font-weight: 700;
+}
+.camp-games__said:empty {
+  position: absolute;
+}
+
+.camp-games__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.camp-games__list li {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.camp-games__entry,
+.camp-games__choice {
+  border: 0.1em solid #ad885777;
+  background: linear-gradient(#3c2d42, #20192f);
+  color: #f3ddb3;
+  font: inherit;
+  cursor: pointer;
+}
+
+.camp-games__entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  padding: 0.5em 1.2em;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.camp-games__choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  inline-size: 100%;
+  padding: 0.9em;
+  border-radius: 1em;
+  text-align: center;
+}
+/* Not yet playable is a dashed edge and words, never colour alone (spec §11). */
+.camp-games__choice.is-waiting {
+  border-style: dashed;
+}
+.camp-games__choice.is-waiting .camp-games__art {
+  opacity: 0.55;
+}
+
+.camp-games__art {
+  inline-size: 4.5em;
+  block-size: 4.5em;
+  object-fit: contain;
+}
+
+.camp-games__name {
+  font-family: var(--kad-font-display);
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
+.camp-games__why {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 0.9em;
+}

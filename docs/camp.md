@@ -743,6 +743,22 @@ on this phone, will share when you're back online", and sends it when the signal
   that failed), the tray says to open the book once with a signal; with no hero, to make one in the
   next game; a camp with nothing in it yet says finds and friends show up there.
 
+### Camp Games (epic #801, #803)
+
+**Games** opens from the top of the book's Camp page and takes the page's place
+until back returns to it, with the same hero and crew. It never edits the camp.
+
+- The picker (`screens/CampGames.tsx`) shows four illustrated choices. What each
+  needs found, and the shared start, replay, back and exit states, are
+  `games/game-picker.ts`.
+- A game is built once it is listed in `games/camp-game-modules.ts`. Until then
+  it shows as unfinished, and a production build leaves it out (with none built,
+  there is no Games button).
+- A game that cannot be played says why: something still to find, or a signal
+  needed to save it. It never names what has not been found.
+- Anything delayed in a round goes through `later`, so replay, back, exit and a
+  change of hero or crew cancel it.
+
 ## 8. Movement: a camp that is alive
 
 *Decided:* characters walk and move around the camp and use the things in it. Not much more than

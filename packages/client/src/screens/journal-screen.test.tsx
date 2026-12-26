@@ -141,6 +141,31 @@ describe("JournalScreen", () => {
     expect(getFieldGuideDiscoveries()).toEqual({});
   });
 
+  it("opens Games from Camp and comes back to the same hero and crew (#803)", async () => {
+    const user = userEvent.setup();
+    resetFieldGuideCache();
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ version: 1, entries: {} }))));
+    const camp = { revision: 1, frameStage: 1, grownBy: [], dashCash: 0, owned: [], placed: {}, friends: [], shopOpen: false };
+    const crew = (id: string | null, name: string) => ({ crew: id, name, camp, friends: [], sources: {} });
+    mount(journal({
+      heroes: [SPARKLEHOOF, THISTLE],
+      camp: { crews: [crew(null, "The Otter Crew"), crew("crew-2", "The Fox Crew")], kits: {} } as unknown as JournalResponse["camp"],
+    }));
+
+    await user.click(await screen.findByRole("button", { name: "Camp" }));
+    await user.click(await screen.findByRole("radio", { name: "Thistle" }));
+    await user.click(screen.getByRole("radio", { name: "The Fox Crew" }));
+    await user.click(screen.getByRole("button", { name: "Games" }));
+    for (const name of ["Hide and Seek", "Who Am I?", "What's Missing?", "Matching Pairs"]) {
+      expect(await screen.findByRole("button", { name })).toBeTruthy();
+    }
+
+    await user.click(screen.getByRole("button", { name: "Back to camp" }));
+    expect(screen.getByRole("heading", { name: "The Fox Crew's camp" })).toBeTruthy();
+    expect(screen.getByRole("radio", { name: "Thistle" }).getAttribute("aria-checked")).toBe("true");
+    vi.unstubAllGlobals();
+  });
+
   it("goes home to join or host a game from the tray", async () => {
     const user = userEvent.setup();
     navigate({ name: "journal" });

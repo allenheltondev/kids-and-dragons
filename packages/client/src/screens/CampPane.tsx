@@ -31,6 +31,9 @@ import { CampTreasures } from "./CampActivities";
  *
  * Named crew (a picker when her heroes sit with more than one), and a
  * first-visit word when there is nothing to show yet.
+ *
+ * **Games** (CampGames.tsx) opens from the top of the page and, while open,
+ * takes its place; back returns to the same hero and crew.
  * Lazy: JournalScreen loads this chunk the first time "Camp" is opened, so
  * none of the camp is in the journal chunk, let alone the first paint.
  */
@@ -43,6 +46,7 @@ import { Icon } from "./icons";
 import { FriendArt } from "./CampPanel";
 import { BookKit, kitArtUrls } from "./BookKit";
 import { BookTableNote, handOffToCamp, useBookTable } from "./book-table";
+import { CampGames } from "./CampGames";
 import { StillCamp } from "../world/StillCamp";
 import { campLayoutFor } from "../world/lobby-camp";
 import { campBackdropFamily } from "../world/camp-backdrop";
@@ -109,18 +113,23 @@ export default function CampPane({ journal, fresh, hero, onHero, onKit }: CampPa
   }
   return (
     <Frame>
-      <CrewCamp
-        key={`${hero.id}:${crew.crew ?? ""}`}
-        journal={journal}
-        crews={camp.crews}
-        crew={crew}
-        onCrew={chooseCrew}
-        hero={hero}
-        onHero={onHero}
-        serverKit={camp.kits[hero.id] ?? null}
-        fresh={fresh}
-        onKit={onKit}
-      />
+      <CampGames journal={journal} heroId={hero.id} crewId={crew.crew} saved={!fresh}>
+        {(games) => (
+          <CrewCamp
+            key={`${hero.id}:${crew.crew ?? ""}`}
+            games={games}
+            journal={journal}
+            crews={camp.crews}
+            crew={crew}
+            onCrew={chooseCrew}
+            hero={hero}
+            onHero={onHero}
+            serverKit={camp.kits[hero.id] ?? null}
+            fresh={fresh}
+            onKit={onKit}
+          />
+        )}
+      </CampGames>
     </Frame>
   );
 }
@@ -188,7 +197,10 @@ function CrewCamp({
   serverKit,
   fresh,
   onKit,
+  games,
 }: {
+  /** The way into Games, or null when there is none. */
+  games: React.ReactNode;
   journal: JournalResponse;
   crews: readonly JournalCrewCamp[];
   crew: JournalCrewCamp;
@@ -275,6 +287,7 @@ function CrewCamp({
 
   return (
     <div ref={root} className="book-camp__body">
+      {games}
       {journal.heroes.length > 1 ? (
         <div className="book-camp__heroes" role="radiogroup" aria-label="Whose kit">
           {journal.heroes.map((h) => (
