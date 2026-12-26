@@ -1,167 +1,95 @@
-/**
- * The spoiler-safe Camp Games catalog (#802): eligibility comes from the saved
- * adventure book alone. Two crews, changed heroes, a stale save and an
- * undiscovered creature, with the snapshot asserted unchanged.
- */
-
 import { describe, expect, it } from "vitest";
-import type { FieldGuide, ItemCatalog, JournalResponse } from "@kad/shared";
+import type { FieldGuide, JournalResponse } from "@kad/shared";
 import { campGameCatalog } from "./camp-game-catalog";
 
-const guide: FieldGuide = {
+const guide = {
   version: 1,
   entries: {
-    "creature.mosshorn": { id: "creature.mosshorn", category: "creatures", kind: "creature", title: "Mosshorn", art: "/assets/entities/mosshorn/assembled.png" },
-    "creature.secret": { id: "creature.secret", category: "creatures", kind: "creature", title: "Never Met", art: "/assets/entities/secret/assembled.png" },
-    "individual.keeper": { id: "individual.keeper", category: "folk", kind: "individual", title: "The Keeper", art: "/assets/cast/keeper/assembled.png" },
-    "place.ashspan": { id: "place.ashspan", category: "places", kind: "location", title: "Ashspan Bridge", art: "/assets/places/ashspan.png" },
-    "place.unvisited": { id: "place.unvisited", category: "places", kind: "location", title: "Far Away", art: "/assets/places/far.png" },
+    "creature.wolf": { id: "creature.wolf", category: "creatures", kind: "creature", title: "Wolf", art: "/a/wolf.webp" },
+    "creature.dragon": { id: "creature.dragon", category: "creatures", kind: "creature", title: "Dragon" },
+    "biome.moor": { id: "biome.moor", category: "places", kind: "biome", title: "The Moor" },
+    "class.knight": { id: "class.knight", category: "classes", kind: "class", title: "Knight" },
   },
-};
+} as unknown as FieldGuide;
 
-const items: ItemCatalog = {
-  rope: { kind: "trinket", name: "Rope", text: "", icon: "rope" },
-  lantern: { kind: "trinket", name: "Lantern", text: "", icon: "lantern" },
-  uncarried: { kind: "trinket", name: "Uncarried", text: "", icon: "gem" },
-} as ItemCatalog;
+const find = { firstFoundBy: "p", foundAt: "2024-01-01T00:00:00Z" };
+const friend = (id: string, figure: string) => ({ id, name: `N ${id}`, figure, reactions: [], source: "" });
+const crew = (id: string | null, friends: ReturnType<typeof friend>[], owned: string[], placed: Record<string, string>) =>
+  ({ crew: id, name: id ?? "first", friends, sources: {}, camp: { owned, placed, friends: friends.map((f) => f.id) } });
 
-const friend = (id: string, name: string) => ({ id, name, figure: `entities/${id}`, reactions: [], source: "Met somewhere" });
-
-function book(): JournalResponse {
-  return {
-    heroes: [
-      { id: "hero-a", name: "Ada", inventory: [{ itemId: "rope", kind: "trinket" }, { itemId: "gone-item", kind: "trinket" }] },
-      { id: "hero-b", name: "Bo", inventory: [{ itemId: "lantern", kind: "trinket" }] },
-    ],
-    fieldGuide: {
-      "creature.mosshorn": { firstFoundBy: "p1", foundAt: "2026-01-02T00:00:00Z" },
-      "individual.keeper": { firstFoundBy: "p1", foundAt: "2026-01-01T00:00:00Z" },
-      "place.ashspan": { firstFoundBy: "p1", foundAt: "2026-01-03T00:00:00Z" },
-      "creature.removed": { firstFoundBy: "p1", foundAt: "2026-01-04T00:00:00Z" },
-    },
-    finders: {},
-    whereabouts: { chapterId: "gemfall-01", biome: "enchanted_woods" },
+const snapshot = (): Partial<JournalResponse> =>
+  ({
+    heroes: [{ id: "h1" }, { id: "h2" }],
+    fieldGuide: { "creature.wolf": find, "biome.moor": find, "class.knight": find, "creature.gone": find },
+    whereabouts: { chapterId: "c", biome: "biome.undiscovered" },
     camp: {
       crews: [
-        {
-          crew: null,
-          name: "The Otter Crew",
-          camp: { revision: 1, frameStage: 2, grownBy: ["gemfall"], dashCash: 0, owned: ["shop_striped_awning", "find_wagon_lantern", "piece_removed"], placed: { awning: "shop_striped_awning" }, friends: ["pip", "fern"], shopOpen: true },
-          friends: [friend("pip", "Pip"), friend("fern", "Fern")],
-          sources: {},
-        },
-        {
-          crew: "crew-2",
-          name: "The Fox Crew",
-          camp: { revision: 1, frameStage: 1, grownBy: [], dashCash: 0, owned: ["find_picnic_blanket"], placed: {}, friends: ["sol"], shopOpen: false },
-          friends: [friend("sol", "Sol")],
-          sources: {},
-        },
+        crew(null, [friend("f1", "cast/one"), friend("f2", "entities/two")], ["shop_log_bench", "cookfire_pot"], { a: "shop_log_bench", b: "shop_tea_kettle", c: "unknown_piece" }),
+        crew("otter", [friend("f3", "cast/three")], ["kept_crew_banner"], { a: "kept_crew_banner" }),
       ],
-      kits: {
-        "hero-a": { revision: 1, style: null, tent: null, color: null, slots: [], unlocked: [], buddies: { "": "fern", "crew-2": "sol" } },
-        "hero-b": { revision: 1, style: null, tent: null, color: null, slots: [], unlocked: [], buddies: { "": "pip" } },
-      },
+      kits: { h1: { buddies: { "": "f2", otter: "f3" } }, h2: { buddies: { "": "f1", otter: "f2" } } },
     },
-  } as unknown as JournalResponse;
-}
+  }) as unknown as Partial<JournalResponse>;
 
-describe("campGameCatalog (#802)", () => {
-  it("keeps household finds, crew friends and the hero's buddy distinct, with ids, names and art", () => {
-    const catalog = campGameCatalog(book(), { fieldGuide: guide, items });
-    expect(catalog.heroId).toBe("hero-a");
-    expect(catalog.crewId).toBeNull();
-    expect(catalog.creatures).toEqual([
-      { id: "creature.mosshorn", kind: "creature", name: "Mosshorn", art: "/assets/entities/mosshorn/assembled.png", source: "household" },
-    ]);
-    expect(catalog.characters.map((e) => e.id)).toEqual(["individual.keeper"]);
-    expect(catalog.settings.map((e) => e.id)).toEqual(["place.ashspan"]);
-    expect(catalog.friends.map((f) => [f.id, f.source, f.isBuddy])).toEqual([
-      ["pip", "crew", false],
-      ["fern", "crew", true],
-    ]);
-    expect(catalog.buddy?.id).toBe("fern");
-    expect(catalog.items.map((e) => e.id)).toEqual(["rope"]); // unknown carried item dropped
-    // Owned-but-unplaced is not visible; placed, frame pieces and the trophy are.
-    const pieces = new Map(catalog.campPieces.map((p) => [p.id, p]));
-    expect(pieces.get("shop_striped_awning")).toMatchObject({ name: "Striped awning", visible: true, placedAt: "awning" });
-    expect(pieces.get("find_wagon_lantern")?.visible).toBe(false);
-    expect(pieces.has("piece_removed")).toBe(false);
-    expect(catalog.visibleCampPieces.map((p) => p.id)).toContain("trophy_gemfall");
-    expect(catalog.visibleCampPieces.every((p) => p.visible)).toBe(true);
+describe("campGameCatalog", () => {
+  it("lists only found, guide-resolved creatures and places, undiscovered hidden", () => {
+    const c = campGameCatalog(snapshot(), { fieldGuide: guide });
+    expect(c.creatures).toEqual([{ id: "creature.wolf", name: "Wolf", art: "/a/wolf.webp" }]);
+    expect(c.settings).toEqual([{ id: "biome.moor", name: "The Moor", art: null }]);
+    expect(JSON.stringify(c)).not.toContain("dragon");
+    expect(JSON.stringify(c)).not.toContain("undiscovered");
   });
 
-  it("never shows an undiscovered creature or unvisited place from the full content catalog", () => {
-    const catalog = campGameCatalog(book(), { fieldGuide: guide, items });
-    const every = [...catalog.creatures, ...catalog.characters, ...catalog.settings, ...catalog.pictures];
-    expect(every.map((e) => e.id)).not.toContain("creature.secret");
-    expect(every.map((e) => e.id)).not.toContain("place.unvisited");
-    expect(every.map((e) => e.name)).not.toContain("Never Met");
-    expect(catalog.items.map((e) => e.id)).not.toContain("uncarried");
+  it("keeps the two crews apart, with buddy per hero and crew", () => {
+    const s = snapshot();
+    const first = campGameCatalog(s, { heroId: "h1", fieldGuide: guide });
+    expect(first.friends.map((f) => f.id)).toEqual(["f1", "f2"]);
+    expect(first.friends[0]!.art).toContain("one");
+    expect(first.buddy?.id).toBe("f2");
+    expect(first.campPieces.map((p) => p.id)).toEqual(["shop_log_bench"]);
+    const otter = campGameCatalog(s, { heroId: "h1", crewId: "otter", fieldGuide: guide });
+    expect(otter.friends.map((f) => f.id)).toEqual(["f3"]);
+    expect(otter.buddy?.id).toBe("f3");
+    expect(otter.campPieces.map((p) => p.id)).toEqual(["kept_crew_banner"]);
   });
 
-  it("reads the second crew's friends and pieces, not the first crew's", () => {
-    const catalog = campGameCatalog(book(), { fieldGuide: guide, items, crewId: "crew-2" });
-    expect(catalog.crewName).toBe("The Fox Crew");
-    expect(catalog.friends.map((f) => f.id)).toEqual(["sol"]);
-    expect(catalog.buddy?.id).toBe("sol"); // hero-a's buddy in that crew
-    expect(catalog.campPieces.map((p) => p.id)).toContain("find_picnic_blanket");
-    expect(catalog.campPieces.map((p) => p.id)).not.toContain("shop_striped_awning");
-    // Household finds are the household's, whichever crew is open.
-    expect(catalog.creatures.map((e) => e.id)).toEqual(["creature.mosshorn"]);
+  it("follows a changed hero, and a buddy no longer in the crew is null", () => {
+    const s = snapshot();
+    expect(campGameCatalog(s, { heroId: "h2", fieldGuide: guide }).buddy?.id).toBe("f1");
+    expect(campGameCatalog(s, { heroId: "h2", crewId: "otter", fieldGuide: guide }).buddy).toBeNull();
   });
 
-  it("changes buddy and bag with the selected hero", () => {
-    const catalog = campGameCatalog(book(), { fieldGuide: guide, items, heroId: "hero-b" });
-    expect(catalog.buddy?.id).toBe("pip");
-    expect(catalog.items.map((e) => e.id)).toEqual(["lantern"]);
+  it("borrows nothing for an unknown hero or crew", () => {
+    const s = snapshot();
+    const noHero = campGameCatalog(s, { heroId: "zz", fieldGuide: guide });
+    expect(noHero.buddy).toBeNull();
+    expect(noHero.creatures).toHaveLength(1);
+    const noCrew = campGameCatalog(s, { crewId: "nope", fieldGuide: guide });
+    expect(noCrew).toMatchObject({ friends: [], campPieces: [], buddy: null });
+    expect(noCrew.creatures).toHaveLength(1);
   });
 
-  it("tolerates a stale save: no camp, no guide content, stale hero/crew/buddy, empty collections", () => {
-    const stale = { heroes: [], fieldGuide: {}, finders: {}, whereabouts: null } as unknown as JournalResponse;
-    expect(campGameCatalog(stale, { fieldGuide: guide, items })).toMatchObject({
-      heroId: null, buddy: null, creatures: [], friends: [], campPieces: [], pictures: [],
-    });
-    expect(campGameCatalog(null)).toMatchObject({ heroId: null, creatures: [], pictures: [] });
-    expect(campGameCatalog(undefined, { heroId: "gone", crewId: "gone" })).toMatchObject({ heroId: null, crewName: null });
-
-    const snapshot = book();
-    // Asked-for hero/crew the snapshot does not hold: none, never a substitute.
-    expect(campGameCatalog(snapshot, { fieldGuide: guide, heroId: "gone" }).buddy).toBeNull();
-    expect(campGameCatalog(snapshot, { fieldGuide: guide, crewId: "gone" }).friends).toEqual([]);
-    // Content not downloaded yet: pools it would name are empty, not the full catalog.
-    const noContent = campGameCatalog(snapshot, {});
-    expect(noContent.creatures).toEqual([]);
-    expect(noContent.items).toEqual([]);
-    expect(noContent.friends.map((f) => f.id)).toEqual(["pip", "fern"]); // named by the snapshot itself
-
-    // A buddy who is no longer a friend of the crew is dropped.
-    const orphaned = book();
-    (orphaned.camp!.kits["hero-a"]!.buddies as Record<string, string>)[""] = "not-a-friend";
-    expect(campGameCatalog(orphaned, { fieldGuide: guide }).buddy).toBeNull();
+  it("tolerates stale and empty saves without falling back to the guide", () => {
+    for (const s of [null, undefined, {}, { fieldGuide: {}, camp: { crews: [], kits: {} } }, { heroes: [], camp: { crews: [{ crew: null }] } }] as Partial<JournalResponse>[]) {
+      const c = campGameCatalog(s, { fieldGuide: guide });
+      expect(c.creatures).toEqual([]);
+      expect(c.friends).toEqual([]);
+      expect(c.campPieces).toEqual([]);
+      expect(c.buddy).toBeNull();
+    }
+    expect(campGameCatalog(snapshot(), { fieldGuide: null }).creatures).toEqual([]);
+    expect(campGameCatalog(snapshot(), {}).settings).toEqual([]);
   });
 
-  it("leaves the source snapshot unchanged", () => {
-    const snapshot = book();
-    const before = JSON.stringify(snapshot);
-    const catalog = campGameCatalog(snapshot, { fieldGuide: guide, items, crewId: "crew-2", heroId: "hero-b" });
-    catalog.creatures.push({ id: "x", kind: "creature", name: "X", art: null, source: "household" });
-    expect(JSON.stringify(snapshot)).toBe(before);
-  });
-
-  it("deals one picture per distinct image", () => {
-    const snapshot = book();
-    // The keeper and Pip resolving to one image would count once.
-    const shared: FieldGuide = {
-      version: 1,
-      entries: {
-        ...guide.entries,
-        "individual.keeper": { ...guide.entries["individual.keeper"]!, art: "/assets/entities/pip/assembled.png" },
-      },
-    };
-    const catalog = campGameCatalog(snapshot, { fieldGuide: shared, items });
-    const arts = catalog.pictures.map((p) => p.art ?? `icon:${p.icon}`);
-    expect(new Set(arts).size).toBe(arts.length);
-    expect(catalog.pictures.map((p) => p.id)).toContain("creature.mosshorn");
+  it("collapses duplicate placed pieces and leaves the snapshot unchanged", () => {
+    const s = snapshot();
+    (s.camp!.crews![0]!.camp.placed as Record<string, string>).z = "shop_log_bench";
+    const before = JSON.stringify(s);
+    const guideBefore = JSON.stringify(guide);
+    const c = campGameCatalog(s, { heroId: "h1", fieldGuide: guide });
+    expect(c.campPieces.filter((p) => p.id === "shop_log_bench")).toHaveLength(1);
+    expect(JSON.stringify(s)).toBe(before);
+    expect(JSON.stringify(guide)).toBe(guideBefore);
+    expect(campGameCatalog(s, { heroId: "h1", fieldGuide: guide })).toEqual(c);
   });
 });
