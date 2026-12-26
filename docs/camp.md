@@ -743,6 +743,22 @@ on this phone, will share when you're back online", and sends it when the signal
   that failed), the tray says to open the book once with a signal; with no hero, to make one in the
   next game; a camp with nothing in it yet says finds and friends show up there.
 
+**Camp games** (#803, epic #801). A **Games** button at the top of Camp opens four painted
+choices (`screens/CampGames.tsx`; rules in `games/game-picker.ts`): Hide and seek, Who am I?,
+What's missing? and Matching pairs. Each is dealt from the saved book alone
+(`games/camp-game-catalog.ts`, #802), for the hero and crew the book has open, and writes
+nothing. A card that cannot be played says why without naming anything unfound: more to discover,
+something not saved on the phone (only with no signal), or still being made. A game is built when
+it is registered in `games/camp-game-modules.ts`; a production build leaves the others out, and
+shows no Games button while there are none. The shell owns start, Play again, All games and Back
+to camp; the book's Back button walks a round → the games → the camp as she left it. A round
+schedules delayed actions with the `later` it is handed, so replay, Back, exit, a change of crew
+or hero and leaving the tab all cancel them.
+
+Tests: `npx vitest run packages/client/src/games packages/client/src/screens/camp-games.test.tsx`
+(a sample game stands in for real ones), and `npx playwright test e2e/book-games.spec.ts` for
+the 320px phone.
+
 ## 8. Movement: a camp that is alive
 
 *Decided:* characters walk and move around the camp and use the things in it. Not much more than

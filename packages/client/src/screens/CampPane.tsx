@@ -31,11 +31,16 @@ import { CampTreasures } from "./CampActivities";
  *
  * Named crew (a picker when her heroes sit with more than one), and a
  * first-visit word when there is nothing to show yet.
+ *
+ * "Games" (#803; CampGames.tsx) opens over the camp and comes back to it: the
+ * camp stays mounted underneath, with its hero, crew, open shelf and place on
+ * the page.
+ *
  * Lazy: JournalScreen loads this chunk the first time "Camp" is opened, so
  * none of the camp is in the journal chunk, let alone the first paint.
  */
 
-import { useEffect, useId, useReducer, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { bookKitChanges, friendsOut } from "@kad/shared";
 import type { BookKitState, CampFriendCard, ClientIntent, HeroKitView, JournalCrewCamp, JournalFriend, JournalKit, JournalResponse, PartyMember, ResolvedCharacter, RunState } from "@kad/shared";
@@ -52,7 +57,15 @@ import { loadPlayerDeviceToken } from "../store/persistence";
 import { journalKitState, loadKitQueue, withQueuedKit } from "../store/kit-queue";
 import { bookKitStatus, clearBookKitNotes, editBookKit, onBookKit, pendingKitEdits, type ApplyKit } from "../store/book-kit-sync";
 import { warm } from "../sw/warm";
+import { CAMP_GAME_MODULES, type CampGameModules } from "../games/camp-game-modules";
+import { CAMP_GAMES } from "../games/game-picker";
+import { ChunkBoundary, lazyChunk } from "../ui/ChunkBoundary";
+import { Button } from "../ui/Button";
+import { Spinner } from "../ui/Spinner";
 import "./CampPane.css";
+
+/** The games (#803): their own chunk, fetched the first time "Games" is opened. */
+const CampGames = lazyChunk(() => import("./CampGames"), (module) => module.default);
 
 export interface CampPaneProps {
   journal: JournalResponse;
@@ -63,6 +76,9 @@ export interface CampPaneProps {
   onHero: (id: string) => void;
   /** A kit the server answered with, for the book's copy. */
   onKit: ApplyKit;
+  /** Test seams for Games: the built games, and whether this is a production build. */
+  games?: CampGameModules;
+  production?: boolean;
 }
 
 /** px of grass under the picture's band, so the names under the figures at its foot stay whole. */
@@ -74,7 +90,15 @@ let chosenCrew: string | null | undefined;
 /** Each friend's next reaction, round and round, for the life of the page. */
 const reactionAt = new Map<string, number>();
 
-export default function CampPane({ journal, fresh, hero, onHero, onKit }: CampPaneProps): ReactElement {
+export default function CampPane({
+  journal,
+  fresh,
+  hero,
+  onHero,
+  onKit,
+  games = CAMP_GAME_MODULES,
+  production = import.meta.env.PROD,
+}: CampPaneProps): ReactElement {
   const camp = journal.camp;
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   useEffect(() => onBookKit(rerender), []);
@@ -84,6 +108,23 @@ export default function CampPane({ journal, fresh, hero, onHero, onKit }: CampPa
     chosenCrew = id;
     setCrewId(id);
   };
+  const [playing, setPlaying] = useState(false);
+  const closeGames = useCallback(() => setPlaying(false), []);
+  // Where she was on the camp page, to come back to, with "Games" focused again.
+  const scroll = useRef<number | null>(null);
+  const page = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (playing || scroll.current === null || !page.current) return;
+    page.current.querySelector<HTMLElement>("[data-games-open]")?.focus({ preventScroll: true });
+    page.current.scrollTop = scroll.current;
+    scroll.current = null;
+  }, [playing]);
+  const openGames = (): void => {
+    scroll.current = page.current?.scrollTop ?? 0;
+    setPlaying(true);
+  };
+  // A production build with no game built yet has nothing to open.
+  const hasGames = !production || Object.keys(games).length > 0;
 
   if (!camp || !crew) {
     return (
@@ -108,27 +149,49 @@ export default function CampPane({ journal, fresh, hero, onHero, onKit }: CampPa
     );
   }
   return (
-    <Frame>
-      <CrewCamp
-        key={`${hero.id}:${crew.crew ?? ""}`}
-        journal={journal}
-        crews={camp.crews}
-        crew={crew}
-        onCrew={chooseCrew}
-        hero={hero}
-        onHero={onHero}
-        serverKit={camp.kits[hero.id] ?? null}
-        fresh={fresh}
-        onKit={onKit}
-      />
-    </Frame>
+    <>
+      <Frame hidden={playing} scroller={page}>
+        <CrewCamp
+          key={`${hero.id}:${crew.crew ?? ""}`}
+          journal={journal}
+          crews={camp.crews}
+          crew={crew}
+          onCrew={chooseCrew}
+          hero={hero}
+          onHero={onHero}
+          serverKit={camp.kits[hero.id] ?? null}
+          fresh={fresh}
+          onKit={onKit}
+          onGames={hasGames ? openGames : null}
+        />
+      </Frame>
+      {playing ? (
+        <ChunkBoundary inline message="The games couldn’t open." extra={<Button variant="secondary" onClick={closeGames}>Back to camp</Button>}>
+          <Suspense fallback={<div className="journal__busy" role="status"><Spinner /><span>Opening the games…</span></div>}>
+            <CampGames
+              journal={journal}
+              context={{ heroId: hero.id, crewId: crew.crew }}
+              crews={camp.crews}
+              onCrew={chooseCrew}
+              onClose={closeGames}
+              games={games}
+              production={production}
+            />
+          </Suspense>
+        </ChunkBoundary>
+      ) : null}
+    </>
   );
 }
 
-function Frame({ children }: { children: React.ReactNode }): ReactElement {
+function Frame({ children, hidden, scroller }: {
+  children: React.ReactNode;
+  hidden?: boolean;
+  scroller?: React.Ref<HTMLDivElement>;
+}): ReactElement {
   return (
-    <div className="kad-surface kad-surface--player" data-surface="player">
-      <div className="book-camp kad-scroll" data-testid="book-camp">{children}</div>
+    <div className="kad-surface kad-surface--player" data-surface="player" hidden={hidden}>
+      <div ref={scroller} className="book-camp kad-scroll" data-testid="book-camp">{children}</div>
     </div>
   );
 }
@@ -188,6 +251,7 @@ function CrewCamp({
   serverKit,
   fresh,
   onKit,
+  onGames,
 }: {
   journal: JournalResponse;
   crews: readonly JournalCrewCamp[];
@@ -198,6 +262,8 @@ function CrewCamp({
   serverKit: JournalKit | null;
   fresh: boolean;
   onKit: ApplyKit;
+  /** Open the games, when there is one to open. */
+  onGames: (() => void) | null;
 }): ReactElement {
   const base = useId();
   const root = useRef<HTMLDivElement | null>(null);
@@ -235,6 +301,8 @@ function CrewCamp({
       for (const image of el.querySelectorAll("image")) if (image.getAttribute("href")) urls.add(image.getAttribute("href")!);
       // And every shelf of her kit, opened or not (BookKit shows one shelf at a time).
       for (const url of kitArtUrls(serverKit ?? { unlocked: [] }, crew.friends.map(card))) urls.add(url);
+      // And the games' pictures, so the picker is illustrated offline too.
+      for (const game of CAMP_GAMES) urls.add(game.art);
       void warm([...urls].filter((u) => u.startsWith("/")), { essential: true });
     }, 1500);
     return () => clearTimeout(timer);
@@ -309,6 +377,12 @@ function CrewCamp({
         <p className="book-camp__error" role="alert">
           {error}
         </p>
+      ) : null}
+
+      {onGames ? (
+        <Button variant="secondary" size="lg" block icon={<Icon name="dice" />} data-games-open onClick={onGames}>
+          Games
+        </Button>
       ) : null}
 
       {kit && table ? <BookTableNote table={table} focus={{ hero: hero.id, part: "tent" }} /> : null}

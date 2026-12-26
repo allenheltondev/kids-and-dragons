@@ -1,0 +1,104 @@
+/*
+ * Camp games (#803): a pane like Camp's. Four painted cards that wrap to one
+ * column on a narrow phone; the crew chips are Camp's own (CampPane.css).
+ */
+
+.camp-games {
+  block-size: 100%;
+  overflow-y: auto;
+  padding: 0.75em 1rem 1.5em;
+}
+
+.camp-games__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-inline-size: 44rem;
+  margin-inline: auto;
+}
+
+.camp-games__title {
+  margin: 0;
+  font-family: var(--kad-font-display);
+  font-size: 1.3em;
+}
+
+.camp-games__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.camp-games__busy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75em;
+}
+
+.camp-games__said {
+  margin: 0;
+  font-weight: 700;
+}
+
+.camp-games__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.camp-games__list > li {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.camp-games__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35em;
+  inline-size: 100%;
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  padding: 0.75em 0.6em;
+  font: inherit;
+  color: var(--kad-ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: radial-gradient(ellipse at 50% 25%, #5a4668aa, #231d35 78%);
+  border: 0.08em solid #ad8857aa;
+  border-radius: 1.1em 0.6em 1.1em 0.6em;
+  cursor: pointer;
+}
+/* Not ready is a dashed edge and words, never colour alone (spec §11). */
+.camp-games__card.is-waiting {
+  border-style: dashed;
+}
+.camp-games__card.is-waiting .camp-games__art {
+  opacity: 0.55;
+}
+
+.camp-games__art {
+  inline-size: 4.5em;
+  block-size: 4.5em;
+  object-fit: contain;
+}
+
+.camp-games__name {
+  font-family: var(--kad-font-display);
+  font-size: 1.1em;
+  font-weight: 700;
+}
+
+.camp-games__words {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  font-size: 0.9em;
+}
+
+.camp-games__why {
+  color: #f3ddb3;
+  font-weight: 700;
+}

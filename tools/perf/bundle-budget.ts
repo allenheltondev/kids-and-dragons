@@ -407,7 +407,11 @@ const FIRST_PAINT_BUDGET_KB = 336;
 // the crossing and carry renderer. No new dependency; first paint stays 336KB.
 // 1919 -> 1923 for padding-aware NPC/prop sizing and shared load rigging.
 // Measured total 1922KB, with first paint still 336KB and 1KB of total slack.
-const TOTAL_BUDGET_KB = 1923;
+// 1923 -> 1938 for Camp Games' shell (#803): 1936KB measured, against 1922KB on
+// its base. The picker, the shared round controls and the #802 catalog, which
+// nothing had bundled before, all in the lazy Camp chunk and a new Games chunk.
+// The pictures are existing painted icons; first paint stays 336KB. 2KB of slack.
+const TOTAL_BUDGET_KB = 1938;
 
 function kb(bytes: number): number {
   return Math.round(bytes / 1024);
