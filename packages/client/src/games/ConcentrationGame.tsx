@@ -12,6 +12,10 @@
  *
  * The game picker and shared round controls are #803; until that shell
  * lands this screen takes an optional `onExit` and otherwise stands alone.
+ *
+ * Once the discoveries hold enough creatures and homes, a harder mode (#813,
+ * HabitatConcentrationGame.tsx) is offered beside this one. Each mode is its
+ * own component, so switching deals afresh and carries nothing over.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -28,6 +32,9 @@ import {
   CONCENTRATION_MIN_PAIRS,
   type ConcentrationState,
 } from "./concentration";
+import { habitatModeAvailable } from "./habitat-concentration";
+import { HabitatConcentrationGame } from "./HabitatConcentrationGame";
+import { habitatRelationships } from "./habitat-relationships";
 import "./ConcentrationGame.css";
 
 /** How long a mismatch stays up to compare before it turns back over. */
@@ -42,6 +49,56 @@ export function ConcentrationGame({
   onExit?: () => void;
   /** Injectable for tests; a fresh shuffle every deal and replay. */
   random?: () => number;
+}): ReactElement {
+  const [mode, setMode] = useState<"pictures" | "homes">("pictures");
+  const homesOffered = useMemo(
+    () => habitatModeAvailable(habitatRelationships(catalog)),
+    [catalog.creatures, catalog.settings],
+  );
+  const shown = homesOffered ? mode : "pictures";
+  const modes = homesOffered ? (
+    <div className="concentration__sizes" role="group" aria-label="Game mode">
+      {([["pictures", "Match pictures"], ["homes", "Creature homes (harder)"]] as const).map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          className="concentration__button"
+          aria-pressed={shown === id}
+          onClick={() => setMode(id)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
+  return (
+    <section className="concentration" aria-label="Creature Concentration">
+      <h2>Creature Concentration</h2>
+      {modes}
+      {shown === "homes" ? (
+        <HabitatConcentrationGame
+          catalog={catalog}
+          compareMs={CONCENTRATION_COMPARE_MS}
+          onExit={onExit}
+          random={random}
+        />
+      ) : (
+        <PictureConcentration catalog={catalog} onExit={onExit} random={random} />
+      )}
+    </section>
+  );
+}
+
+/** The classic game: two cards of each picture. */
+function PictureConcentration({
+  catalog,
+  onExit,
+  random,
+}: {
+  catalog: CampGameCatalog;
+  onExit: (() => void) | undefined;
+  random: () => number;
 }): ReactElement {
   const sizes = useMemo(() => concentrationBoardSizes(catalog.pictures), [catalog.pictures]);
   const [pairs, setPairs] = useState<number>(sizes[0] ?? CONCENTRATION_MIN_PAIRS);
@@ -60,13 +117,12 @@ export function ConcentrationGame({
 
   if (!state) {
     return (
-      <section className="concentration" aria-label="Creature Concentration">
-        <h2>Creature Concentration</h2>
+      <>
         <p>Find a few more friends and creatures on your adventures, then come back and play.</p>
         {onExit ? (
           <button type="button" className="concentration__button" onClick={onExit}>Back to camp</button>
         ) : null}
-      </section>
+      </>
     );
   }
 
@@ -89,8 +145,7 @@ export function ConcentrationGame({
         : `${state.matched.length} of ${state.cards.length / 2} pairs found.`;
 
   return (
-    <section className="concentration" aria-label="Creature Concentration">
-      <h2>Creature Concentration</h2>
+    <>
       <p role="status" aria-live="polite">{status}</p>
       {sizes.length > 1 ? (
         <div className="concentration__sizes" role="group" aria-label="Board size">
@@ -142,6 +197,6 @@ export function ConcentrationGame({
           <button type="button" className="concentration__button" onClick={onExit}>Back to camp</button>
         ) : null}
       </div>
-    </section>
+    </>
   );
 }

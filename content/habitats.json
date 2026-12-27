@@ -1,0 +1,73 @@
+{
+  "$comment": "Authored for Habitat Concentration (#813). One line per creature and home, shown to children after a match, so it names only that creature and that place. Each creature lists exactly the homes canon gives it (primary_locations); tools/content/habitats.test.ts holds the two together.",
+  "version": 1,
+  "creatures": {
+    "creature.bone_crawler": {
+      "location.bone_yard": "Bone Crawlers build their shells from old fossils in the Bone Yard."
+    },
+    "creature.cinder_wolf": {
+      "biome.red_sky_foothills": "Cinder Wolf packs curl up together in the warm Red Sky Foothills.",
+      "biome.plains": "Cinder Wolves roam the Plains when they need to find food."
+    },
+    "creature.cloud_whale": {
+      "biome.sky_islands": "Cloud Whales swim the high winds that carry the Sky Islands."
+    },
+    "creature.echo_hunter": {
+      "location.skullwater_cave": "Echo Hunters listen their way through the dark tunnels of Skullwater Cave."
+    },
+    "creature.embermoth": {
+      "biome.red_sky_foothills": "Embermoths hatch in the warm cracks of the Red Sky Foothills.",
+      "location.mount_red_sky": "Embermoths love warmth, and Mount Red Sky has plenty to share."
+    },
+    "creature.frost_wyrm": {
+      "biome.frostfang_peaks": "Frost Wyrms tunnel through the deep snow of Frostfang Peaks.",
+      "biome.glacier_of_origins": "Frost Wyrms burrow through the old ice of the Glacier of Origins."
+    },
+    "creature.glassback_crab": {
+      "biome.red_sky_foothills": "Glassback Crabs dig warm burrows in the Red Sky Foothills.",
+      "location.mount_red_sky": "Glassback Crabs like hot ground, so Mount Red Sky makes a cozy home."
+    },
+    "creature.jackalope": {
+      "biome.plains": "Jackalopes race along the roads that cross the Plains.",
+      "biome.sunward_fields": "Jackalopes love the Sunward Fields, where apples fall from the orchard trees.",
+      "biome.eastern_plains": "The wide Eastern Plains give Jackalopes room to run very fast."
+    },
+    "creature.kavari": {
+      "location.skullwater_cave": "Kavari birds live only in Skullwater Cave."
+    },
+    "creature.legend_dragon": {
+      "location.mount_red_sky": "A Legend Dragon guards its lair on Mount Red Sky."
+    },
+    "creature.loftmire": {
+      "biome.whispering_marsh": "The Loftmire drifts slowly over the water of the Whispering Marsh."
+    },
+    "creature.mire_mimic": {
+      "biome.whispering_marsh": "Mire Mimics hide in the Whispering Marsh, pretending to be logs and boats."
+    },
+    "creature.mosshorn": {
+      "biome.enchanted_woods": "Mosshorns graze the healthy paths of the Enchanted Woods.",
+      "location.mosshome": "Mosshorns live around MossHome, where old trees suit their mossy antlers."
+    },
+    "creature.reefglider": {
+      "biome.mermaid_cove": "Reefgliders glide over the warm coral reefs of Mermaid Cove."
+    },
+    "creature.restless_remains": {
+      "location.bone_yard": "Restless Remains are old bones that stir when the Bone Yard is disturbed."
+    },
+    "creature.river_drake": {
+      "location.stone_crossing": "River Drakes nap in the bridge shadows at Stone Crossing."
+    },
+    "creature.silver_otter": {
+      "location.stone_crossing": "Silver Otters play in the river at Stone Crossing and collect shiny stones.",
+      "biome.mermaid_cove": "Silver Otters splash and play in the waters of Mermaid Cove."
+    },
+    "creature.snowhorn_goat": {
+      "biome.frostfang_peaks": "Snowhorn Goats climb the steep, icy paths of Frostfang Peaks.",
+      "biome.glacier_of_origins": "Snowhorn Goats are sure-footed enough for the ice of the Glacier of Origins."
+    },
+    "creature.will_o_wisp": {
+      "biome.whispering_marsh": "Will-o'-Wisps glow where marsh magic catches a memory in the Whispering Marsh.",
+      "biome.enchanted_woods": "Will-o'-Wisps float through the Enchanted Woods, replaying old memories."
+    }
+  }
+}

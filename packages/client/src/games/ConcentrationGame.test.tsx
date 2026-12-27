@@ -97,3 +97,82 @@ describe("ConcentrationGame (#812)", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+/** Two creatures with a home each, both discovered. */
+function homesCatalog(): CampGameCatalog {
+  const found = (id: string, kind: "creature" | "setting", name: string): CampGameEntry => ({
+    id, kind, name, art: `/art/${id}.png`, source: "household",
+  });
+  return {
+    ...catalog(3),
+    creatures: [found("creature.cloud_whale", "creature", "Cloud Whale"), found("creature.river_drake", "creature", "River Drake")],
+    settings: [found("biome.sky_islands", "setting", "Sky Islands"), found("location.stone_crossing", "setting", "Stone Crossing")],
+  };
+}
+
+const down = (): HTMLElement[] => screen.queryAllByRole("button", { name: /^Face-down card \d+$/ });
+const mode = (name: RegExp): HTMLElement => screen.getByRole("button", { name });
+
+describe("creature homes mode (#813)", () => {
+  it("is not offered while homes are locked, and classic mode still plays", () => {
+    render(<ConcentrationGame catalog={{ ...homesCatalog(), settings: [] }} random={zero} />);
+    expect(screen.queryByRole("group", { name: "Game mode" })).toBeNull();
+    expect(down()).toHaveLength(6);
+  });
+
+  it("shows the rule as a picture before play, then explains each match", () => {
+    const { container } = render(<ConcentrationGame catalog={homesCatalog()} random={zero} />);
+    fireEvent.click(mode(/Creature homes/));
+    expect(screen.getByRole("img", { name: "A creature card goes with a home card" })).toBeTruthy();
+    expect(screen.getByText(/Match each creature to the home/)).toBeTruthy();
+    expect(down()).toHaveLength(0);
+    expect(container.innerHTML).not.toMatch(/Cloud Whale|Sky Islands/);
+
+    fireEvent.click(screen.getByRole("button", { name: "Start matching" }));
+    expect(down()).toHaveLength(4);
+    expect(container.innerHTML).not.toMatch(/Cloud Whale|Sky Islands|River Drake|Stone Crossing/);
+
+    // Try each card against the first until its partner turns up.
+    vi.useFakeTimers();
+    const cards = [...container.querySelectorAll<HTMLButtonElement>(".concentration__card")];
+    for (let i = 1; i < cards.length; i++) {
+      fireEvent.click(cards[0]!);
+      fireEvent.click(cards[i]!);
+      if (screen.getByRole("status").textContent?.startsWith("A match!")) break;
+      act(() => vi.advanceTimersByTime(CONCENTRATION_COMPARE_MS));
+    }
+    expect(screen.getByRole("status").textContent).toMatch(/Cloud Whales swim|River Drakes nap/);
+
+    // The other pair wins the board, and both explanations stay readable.
+    for (const card of cards.filter((c) => c.getAttribute("aria-pressed") === "false")) fireEvent.click(card);
+    expect(screen.getByRole("status").textContent).toContain("You found every home!");
+    expect(container.textContent).toContain("Cloud Whales swim");
+    expect(container.textContent).toContain("River Drakes nap");
+  });
+
+  it("switching modes after a partial round carries nothing over and leaves no timer", () => {
+    vi.useFakeTimers();
+    render(<ConcentrationGame catalog={homesCatalog()} random={zero} />);
+    const pressed = (): number =>
+      document.querySelectorAll('.concentration__card[aria-pressed="true"]').length;
+
+    fireEvent.click(down()[0]!);
+    fireEvent.click(mode(/Creature homes/));
+    fireEvent.click(screen.getByRole("button", { name: "Start matching" }));
+    expect(pressed()).toBe(0);
+    fireEvent.click(down()[0]!);
+    fireEvent.click(down()[0]!);
+    expect(pressed()).toBeGreaterThan(0);
+
+    fireEvent.click(mode(/Match pictures/));
+    expect(vi.getTimerCount()).toBe(0);
+    expect(pressed()).toBe(0);
+    expect(down()).toHaveLength(6);
+
+    fireEvent.click(mode(/Creature homes/));
+    expect(screen.getByRole("button", { name: "Start matching" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Start matching" }));
+    expect(pressed()).toBe(0);
+    expect(down()).toHaveLength(4);
+  });
+});
