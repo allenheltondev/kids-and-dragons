@@ -30,6 +30,7 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { DETAIL_STEP, useBackStep } from "../store/back-steps";
 import type { CampGameCatalog } from "./camp-game-catalog";
+import { CONCENTRATION_MIN_PAIRS, ConcentrationGame } from "./concentration-game";
 import "./camp-games-shell.css";
 
 /** Whether a game can be played with this catalog, and if not, why not — in kid-friendly words naming nothing undiscovered. */
@@ -118,9 +119,9 @@ export const CAMP_GAMES: readonly CampGameDefinition[] = [
     id: "concentration",
     title: "Creature Concentration",
     blurb: "Turn over cards and match the pictures.",
-    finished: false,
-    availability: picturesAtLeast(3),
-    render: () => stillBeingMade("Creature Concentration"),
+    finished: true,
+    availability: picturesAtLeast(CONCENTRATION_MIN_PAIRS),
+    render: ({ catalog }) => <ConcentrationGame pictures={catalog.pictures} />,
   },
 ];
 

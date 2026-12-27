@@ -1,0 +1,107 @@
+/* Creature Concentration (#812): a board that fits a small phone, held either way. */
+
+.concentration {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block-start: 0.6rem;
+}
+
+.concentration__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.concentration__size,
+.concentration__settle {
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  padding: 0.4em 0.9em;
+  border: 0.08em solid var(--kad-border-strong);
+  border-radius: var(--kad-radius-pill);
+}
+
+.concentration__size[aria-checked="true"] {
+  background: var(--kad-accent);
+  color: var(--kad-accent-ink);
+}
+
+.concentration__settle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+/* As wide as the pane allows, and no taller than most of the screen. */
+.concentration__board {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 0.4rem;
+  inline-size: 100%;
+  max-inline-size: min(26rem, calc(70dvh * var(--columns) / var(--rows)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.concentration__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  padding: 0.25rem;
+  background: var(--kad-bg-raised);
+  border: 0.15rem solid var(--kad-border-strong);
+  border-radius: 0.6rem;
+}
+
+.concentration__card.is-up {
+  background: var(--kad-accent-soft);
+  border-color: var(--kad-accent);
+}
+
+/* Matched is a tick as well as a color (spec §11). */
+.concentration__card.is-matched {
+  border-color: var(--kad-success);
+}
+
+.concentration__back {
+  inline-size: 50%;
+  block-size: 50%;
+}
+
+.concentration__art {
+  position: absolute;
+  inset: 0.25rem;
+  inline-size: calc(100% - 0.5rem);
+  block-size: calc(100% - 0.5rem);
+  object-fit: contain;
+}
+
+.concentration__words {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75em;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.concentration__tick {
+  position: absolute;
+  inset-block-end: 0.15rem;
+  inset-inline-end: 0.15rem;
+  color: var(--kad-success);
+}
+
+.concentration__status {
+  margin: 0;
+  text-align: center;
+}
