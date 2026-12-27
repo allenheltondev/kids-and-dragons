@@ -30,6 +30,7 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { DETAIL_STEP, useBackStep } from "../store/back-steps";
 import type { CampGameCatalog } from "./camp-game-catalog";
+import { CONCENTRATION_BOARDS, ConcentrationRound } from "./concentration-round";
 import "./camp-games-shell.css";
 
 /** Whether a game can be played with this catalog, and if not, why not — in kid-friendly words naming nothing undiscovered. */
@@ -79,8 +80,8 @@ function picturesAtLeast(count: number): (catalog: CampGameCatalog) => CampGameA
 }
 
 /**
- * The four Camp Games, declared before any of them is finished so the
- * picker can land first (#803). Each game issue replaces its entry's
+ * The four Camp Games, declared before all of them are finished so the
+ * picker could land first (#803). Each game issue replaces its entry's
  * `render` with the real round and flips `finished` to true; until then
  * the entry is hidden in production.
  */
@@ -118,9 +119,9 @@ export const CAMP_GAMES: readonly CampGameDefinition[] = [
     id: "concentration",
     title: "Creature Concentration",
     blurb: "Turn over cards and match the pictures.",
-    finished: false,
-    availability: picturesAtLeast(3),
-    render: () => stillBeingMade("Creature Concentration"),
+    finished: true,
+    availability: picturesAtLeast(CONCENTRATION_BOARDS[0].pairs),
+    render: (props) => <ConcentrationRound {...props} />,
   },
 ];
 

@@ -1,0 +1,97 @@
+/* Creature Concentration (#812): the whole board on a phone, no sideways scrolling. */
+
+.concentration {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.concentration__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.concentration__button {
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  padding-inline: 0.8rem;
+}
+
+.concentration__sizes [aria-checked="true"] {
+  outline: 0.15rem solid var(--kad-border-strong);
+}
+
+/* As wide as the pane, but never so wide that the rows outgrow the screen's height. */
+.concentration__board {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 0.4rem;
+  inline-size: 100%;
+  max-inline-size: min(26rem, calc(70vh * var(--columns) / var(--rows)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.concentration__card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  min-inline-size: 0;
+  padding: 0.25rem;
+  overflow: hidden;
+  border: 0.15rem solid var(--kad-border-strong);
+  border-radius: var(--kad-radius-md);
+  background: var(--kad-bg-raised);
+  color: var(--kad-ink);
+  touch-action: manipulation;
+}
+
+.concentration__card.is-up {
+  background: var(--kad-bg-sunken);
+}
+
+.concentration__card.is-matched {
+  border-color: var(--kad-success);
+}
+
+.concentration__back {
+  font-family: var(--kad-font-display);
+  font-size: 1.6em;
+}
+
+/* Out of the flow, so a tall painting cannot stretch its square. */
+.concentration__art {
+  position: absolute;
+  inset: 0.25rem;
+  inline-size: calc(100% - 0.5rem);
+  block-size: calc(100% - 0.5rem);
+  object-fit: contain;
+}
+
+.concentration__word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75em;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.concentration__tick {
+  position: absolute;
+  inset-block-start: 0.15rem;
+  inset-inline-end: 0.15rem;
+  color: var(--kad-success);
+}
+
+.concentration__message {
+  margin: 0;
+  text-align: center;
+}
