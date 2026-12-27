@@ -1,0 +1,90 @@
+/* Creature Concentration (#812): the whole board fits a phone, upright or sideways. */
+
+.concentration {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.concentration__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.concentration__button {
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  padding-inline: 0.8rem;
+  border: 1px solid var(--kad-border-strong);
+  border-radius: var(--kad-radius-md);
+}
+
+.concentration__button[aria-pressed="true"] {
+  background: var(--kad-accent-soft);
+  font-weight: 700;
+}
+
+.concentration__board {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 0.4rem;
+  /* As wide as the pane, but never so wide that the rows run off a short screen. */
+  inline-size: min(100%, 28rem);
+  inline-size: min(100%, 28rem, calc(65dvh * var(--columns) / var(--rows)));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.concentration__card {
+  display: grid;
+  place-items: center;
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0.2rem;
+  border: 2px solid var(--kad-border-strong);
+  border-radius: var(--kad-radius-md);
+  background: var(--kad-accent-soft);
+  font-family: var(--kad-font-display);
+  font-size: 1.6rem;
+}
+
+.concentration__card[data-face="up"] {
+  background: transparent;
+}
+
+.concentration__card[data-face="matched"] {
+  border-color: var(--kad-success);
+  background: rgb(var(--kad-success-rgb) / 0.18);
+  cursor: default;
+}
+
+/* Out of flow, so a tall picture cannot stretch its card. */
+.concentration__art {
+  position: absolute;
+  inset: 0.2rem;
+  inline-size: calc(100% - 0.4rem);
+  block-size: calc(100% - 0.4rem);
+  object-fit: contain;
+}
+
+.concentration__name {
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.concentration__status {
+  min-block-size: 2.6em;
+  margin: 0;
+  text-align: center;
+}
+
+.concentration__after {
+  min-block-size: var(--kad-touch-min, 2.75rem);
+}

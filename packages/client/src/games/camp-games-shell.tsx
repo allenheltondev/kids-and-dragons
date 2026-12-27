@@ -26,10 +26,12 @@
  *     quiet camp visit fetches nothing.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { DETAIL_STEP, useBackStep } from "../store/back-steps";
 import type { CampGameCatalog } from "./camp-game-catalog";
+import { CONCENTRATION_SIZES, distinctPictures } from "./concentration";
+import { ConcentrationRound } from "./concentration-round";
 import "./camp-games-shell.css";
 
 /** Whether a game can be played with this catalog, and if not, why not — in kid-friendly words naming nothing undiscovered. */
@@ -43,6 +45,8 @@ export interface CampGameRoundProps {
   round: number;
   onReplay: () => void;
   onExit: () => void;
+  /** A board size a game may keep across replays; cleared on each start from the picker. */
+  boardSize?: { current: number | null };
 }
 
 /** A game's declaration to the shell: availability, start, replay and exit are the shell's; the round itself is the game's. */
@@ -72,10 +76,6 @@ function stillBeingMade(title: string): ReactElement {
       <p>{`${title} is still being made. Come back soon!`}</p>
     </div>
   );
-}
-
-function picturesAtLeast(count: number): (catalog: CampGameCatalog) => CampGameAvailability {
-  return (catalog) => (catalog.pictures.length >= count ? { available: true } : NEED_MORE_PICTURES);
 }
 
 /**
@@ -118,9 +118,10 @@ export const CAMP_GAMES: readonly CampGameDefinition[] = [
     id: "concentration",
     title: "Creature Concentration",
     blurb: "Turn over cards and match the pictures.",
-    finished: false,
-    availability: picturesAtLeast(3),
-    render: () => stillBeingMade("Creature Concentration"),
+    finished: true,
+    availability: (catalog) =>
+      distinctPictures(catalog.pictures).length >= CONCENTRATION_SIZES[0]! ? { available: true } : NEED_MORE_PICTURES,
+    render: ({ catalog, boardSize }) => <ConcentrationRound pictures={catalog.pictures} boardSize={boardSize} />,
   },
 ];
 
@@ -152,6 +153,7 @@ export function CampGames({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [round, setRound] = useState(0);
+  const boardSize = useRef<number | null>(null);
   const open = visible.find((game) => game.id === openId) ?? null;
 
   const exit = (): void => setOpenId(null);
@@ -198,7 +200,7 @@ export function CampGames({
         {/* A fresh key per round: starting, replaying and leaving all clean
             up the old round's pending actions by unmounting it. */}
         <div key={`${open.id}:${round}`}>
-          {open.render({ catalog, round, onReplay: replay, onExit: exit })}
+          {open.render({ catalog, round, onReplay: replay, onExit: exit, boardSize })}
         </div>
       </section>
     );
@@ -225,7 +227,7 @@ export function CampGames({
                 className="camp-games__pick kad-focusable"
                 disabled={!availability.available}
                 aria-label={availability.available ? `Play ${game.title}` : `${game.title}: ${availability.reason}`}
-                onClick={() => { setRound((n) => n + 1); setOpenId(game.id); }}
+                onClick={() => { boardSize.current = null; setRound((n) => n + 1); setOpenId(game.id); }}
               >
                 {art ? <img className="camp-games__art" src={art} alt="" aria-hidden="true" /> : null}
                 <span className="camp-games__pick-title">{game.title}</span>
