@@ -18,6 +18,8 @@ import type { CampGameEntry } from "./camp-game-catalog";
 /** Pairs per board, smallest first: start small, larger as discoveries allow. */
 export const CONCENTRATION_BOARD_PAIRS = [3, 6, 8] as const;
 export const CONCENTRATION_MIN_PAIRS = CONCENTRATION_BOARD_PAIRS[0];
+/** How long a mismatch stays up to compare before it turns back over. */
+export const CONCENTRATION_COMPARE_MS = 1400;
 
 export interface ConcentrationCard {
   /** Stable within a deal: `"<pictureId>#0"` / `"<pictureId>#1"`. */
@@ -59,7 +61,7 @@ export function distinctPictures(pictures: readonly CampGameEntry[]): CampGameEn
   return out;
 }
 
-function shuffled<T>(values: readonly T[], random: () => number): T[] {
+export function shuffled<T>(values: readonly T[], random: () => number): T[] {
   const out = [...values];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.min(i, Math.max(0, Math.floor(random() * (i + 1))));

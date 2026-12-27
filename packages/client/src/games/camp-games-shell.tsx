@@ -44,6 +44,9 @@ export interface CampGameRoundProps {
   round: number;
   onReplay: () => void;
   onExit: () => void;
+  /** A game's own choice (a mode), kept across replays while the shell is up. */
+  choice?: string;
+  onChoice: (choice: string) => void;
 }
 
 /** A game's declaration to the shell: availability, start, replay and exit are the shell's; the round itself is the game's. */
@@ -122,7 +125,14 @@ export const CAMP_GAMES: readonly CampGameDefinition[] = [
     blurb: "Turn over cards and match the pictures.",
     finished: true,
     availability: picturesAtLeast(3),
-    render: ({ catalog, onExit }) => <ConcentrationGame catalog={catalog} onExit={onExit} />,
+    render: ({ catalog, onExit, choice, onChoice }) => (
+      <ConcentrationGame
+        catalog={catalog}
+        onExit={onExit}
+        initialMode={choice === "habitat" ? "habitat" : "classic"}
+        onModeChange={onChoice}
+      />
+    ),
   },
 ];
 
@@ -154,6 +164,7 @@ export function CampGames({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [round, setRound] = useState(0);
+  const [choices, setChoices] = useState<Record<string, string>>({});
   const open = visible.find((game) => game.id === openId) ?? null;
 
   const exit = (): void => setOpenId(null);
@@ -200,7 +211,14 @@ export function CampGames({
         {/* A fresh key per round: starting, replaying and leaving all clean
             up the old round's pending actions by unmounting it. */}
         <div key={`${open.id}:${round}`}>
-          {open.render({ catalog, round, onReplay: replay, onExit: exit })}
+          {open.render({
+            catalog,
+            round,
+            onReplay: replay,
+            onExit: exit,
+            choice: choices[open.id],
+            onChoice: (choice) => setChoices((now) => ({ ...now, [open.id]: choice })),
+          })}
         </div>
       </section>
     );

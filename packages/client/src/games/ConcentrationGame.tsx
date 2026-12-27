@@ -12,6 +12,11 @@
  *
  * The game picker and shared round controls are #803; until that shell
  * lands this screen takes an optional `onExit` and otherwise stands alone.
+ *
+ * Habitat mode (#813) is an optional harder round matching creatures to their
+ * homes (HabitatConcentrationGame.tsx). It is offered only when the finds
+ * make a fair board, and classic stays the default. Switching modes always
+ * deals afresh.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -21,6 +26,7 @@ import {
   concentrationBoardSizes,
   concentrationCardLabel,
   dealConcentration,
+  CONCENTRATION_COMPARE_MS,
   flipConcentration,
   isFaceUp,
   replayConcentration,
@@ -28,18 +34,28 @@ import {
   CONCENTRATION_MIN_PAIRS,
   type ConcentrationState,
 } from "./concentration";
+import { habitatModeAvailable } from "./habitat-concentration";
+import { habitatRelationships } from "./habitat-relationships";
+import { HabitatConcentrationGame } from "./HabitatConcentrationGame";
 import "./ConcentrationGame.css";
 
 /** How long a mismatch stays up to compare before it turns back over. */
-export const CONCENTRATION_COMPARE_MS = 1400;
+export { CONCENTRATION_COMPARE_MS };
+
+export type ConcentrationMode = "classic" | "habitat";
 
 export function ConcentrationGame({
   catalog,
   onExit,
   random = Math.random,
+  initialMode = "classic",
+  onModeChange,
 }: {
   catalog: CampGameCatalog;
   onExit?: () => void;
+  /** The mode to open in, when its pairs allow it. */
+  initialMode?: ConcentrationMode;
+  onModeChange?: (mode: ConcentrationMode) => void;
   /** Injectable for tests; a fresh shuffle every deal and replay. */
   random?: () => number;
 }): ReactElement {
@@ -58,10 +74,50 @@ export function ConcentrationGame({
     return () => clearTimeout(timer);
   }, [state]);
 
+  const relationships = useMemo(() => habitatRelationships(catalog), [catalog]);
+  const habitatReady = useMemo(() => habitatModeAvailable(relationships), [relationships]);
+  const [chosenMode, setChosenMode] = useState<ConcentrationMode>(initialMode);
+  const mode: ConcentrationMode = habitatReady ? chosenMode : "classic";
+
+  const switchMode = (next: ConcentrationMode): void => {
+    if (next === mode) return;
+    // A round left part way is dropped: coming back starts with every card down.
+    const deal = dealConcentration(catalog.pictures, pairs, random);
+    setState(deal.ok ? deal.state : null);
+    setChosenMode(next);
+    onModeChange?.(next);
+  };
+  const modes = habitatReady ? (
+    <div className="concentration__sizes" role="group" aria-label="Game mode">
+      {([["classic", "Matching pictures"], ["habitat", "Creature homes"]] as const).map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          className="concentration__button"
+          aria-pressed={id === mode}
+          onClick={() => switchMode(id)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
+  if (mode === "habitat") {
+    return (
+      <section className="concentration" aria-label="Creature Concentration">
+        <h2>Creature Concentration</h2>
+        {modes}
+        <HabitatConcentrationGame relationships={relationships} onExit={onExit} random={random} />
+      </section>
+    );
+  }
+
   if (!state) {
     return (
       <section className="concentration" aria-label="Creature Concentration">
         <h2>Creature Concentration</h2>
+        {modes}
         <p>Find a few more friends and creatures on your adventures, then come back and play.</p>
         {onExit ? (
           <button type="button" className="concentration__button" onClick={onExit}>Back to camp</button>
@@ -91,6 +147,7 @@ export function ConcentrationGame({
   return (
     <section className="concentration" aria-label="Creature Concentration">
       <h2>Creature Concentration</h2>
+      {modes}
       <p role="status" aria-live="polite">{status}</p>
       {sizes.length > 1 ? (
         <div className="concentration__sizes" role="group" aria-label="Board size">

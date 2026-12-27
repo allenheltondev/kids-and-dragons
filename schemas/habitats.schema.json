@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kids-and-dragons.local/schemas/habitats.schema.json",
+  "title": "Creature habitats",
+  "description": "content/habitats.json: which place each creature calls home, for Creature Concentration's habitat mode (#813). Mirrors HabitatCatalog in packages/shared/src/types/habitats.ts; where the two disagree, the TypeScript type wins. tools/content/habitats.mjs checks every id against content/field-guide.json. Explanations are read by a child of eight: one short sentence, US spelling, no em dashes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "habitats"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "version": { "const": 1 },
+    "habitats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["creature", "home", "alsoHomes", "explanation"],
+        "properties": {
+          "creature": { "type": "string", "pattern": "^creature\\.[a-z0-9_]+$" },
+          "home": { "$ref": "#/$defs/place" },
+          "alsoHomes": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/place" } },
+          "explanation": { "type": "string", "pattern": "^[^\\u2014]*\\S[^\\u2014]*$", "maxLength": 140 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "place": { "type": "string", "pattern": "^(biome|location)\\.[a-z0-9_]+$" }
+  }
+}

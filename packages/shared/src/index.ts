@@ -19,6 +19,7 @@ export * from "./types/matchups.js";
 export * from "./types/camp.js";
 export * from "./types/look.js";
 export * from "./types/trivia.js";
+export * from "./types/habitats.js";
 
 export * from "./rules.js";
 export * from "./character.js";

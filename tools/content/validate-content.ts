@@ -59,6 +59,7 @@ import { routeSetConflicts } from "./route-paths.mjs";
 import { classPlaceReach, classPlaceVerdict, loadAllowList as loadClassPlaceAllow } from "./class-places.mjs";
 import { campCatalogProblems, chapterBefriends, chapterFinds } from "./camp-catalog.mjs";
 import { chapterLookFinds, looksCatalogProblems } from "./looks-catalog.mjs";
+import { habitatProblems } from "./habitats.mjs";
 import { LADDER as TRIVIA_LADDER, TRIVIA_DIR, triviaBankProblems } from "./trivia-bank.mjs";
 import { TRIVIA_GROUPS } from "../../packages/shared/src/types/trivia.ts";
 import { MILESTONE_KIT_PIECES } from "../../packages/shared/src/camp-milestones.ts";
@@ -67,6 +68,7 @@ import type { AbilityCatalog } from "../../packages/shared/src/encounter.ts";
 import type { FieldGuide } from "../../packages/shared/src/field-guide.ts";
 import type { GraphProof } from "../../packages/shared/src/graph-proof.ts";
 import type { HelpContent } from "../../packages/shared/src/help.ts";
+import type { HabitatCatalog } from "../../packages/shared/src/types/habitats.ts";
 import type { CampCatalog } from "../../packages/shared/src/types/camp.ts";
 import type { Campaign, Chapter, ChapterRoute, Effect, EncounterEnvironment, EncounterMap, EnvironmentVariant, Scene } from "../../packages/shared/src/types/chapter.ts";
 import type { ItemCatalog, RulesContent } from "../../packages/shared/src/types/domain.ts";
@@ -411,7 +413,7 @@ function describe(err: ErrorObject): string {
 
 // ----------------------------------------------------------------------------- schema pass
 
-const SCHEMA_NAMES = ["rules", "items", "chapter", "campaign", "map", "abilities", "world", "help", "camp", "looks", "trivia", "trivia-ladder", "voice-script", "voice-cast", "voice-lexicon"] as const;
+const SCHEMA_NAMES = ["rules", "items", "chapter", "campaign", "map", "abilities", "world", "help", "camp", "looks", "trivia", "trivia-ladder", "habitats", "voice-script", "voice-cast", "voice-lexicon"] as const;
 type SchemaName = (typeof SCHEMA_NAMES)[number];
 const AJV_OPTIONS = { allErrors: true, strict: true, allowUnionTypes: true } as const;
 
@@ -2408,6 +2410,19 @@ function check(rep: Report): void {
   rep.under("camp", () => checkCamp(rep, ajv, chaptersById, brokenChapterIds, new Set(loadedCampaigns.map(({ campaign }) => campaign.id))));
   rep.under("looks", () => checkLooks(rep, ajv, rules, new Set(loadedCampaigns.map(({ campaign }) => campaign.id)), chaptersById));
   rep.under("trivia", () => checkTrivia(rep, ajv, fieldGuide));
+  rep.under("habitats", () => checkHabitats(rep, ajv, fieldGuide));
+}
+
+/** Creature homes (#813): the schema, then every id against the Field Guide (habitats.mjs). */
+function checkHabitats(rep: Report, ajv: Schemas, fieldGuide: FieldGuide | null): void {
+  const path = "content/habitats.json";
+  if (!rep.set.has(path)) return;
+  rep.section("habitats");
+  const catalog = readJson<HabitatCatalog>(rep, path);
+  if (!catalog || !validateAgainstSchema(rep, ajv, "habitats", path, catalog) || !fieldGuide) return;
+  const problems = habitatProblems(catalog, fieldGuide);
+  for (const problem of problems) rep.fail(path, problem.at, problem.message);
+  if (!problems.length) rep.ok(`${path}  habitats  (${catalog.habitats.length} creature home(s), every one a Field Guide page)`);
 }
 
 /**

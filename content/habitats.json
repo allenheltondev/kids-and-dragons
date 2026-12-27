@@ -1,0 +1,26 @@
+{
+  "$schema": "../schemas/habitats.schema.json",
+  "$comment": "Creature homes for Creature Concentration's habitat mode (#813). Written by hand from canon/creatures.yaml, biomes.yaml and locations.yaml. `home` is the one home the game shows. `alsoHomes` is every other place canon puts the creature (and the biome around a location home), so no board offers a second right answer. tools/content/habitats.test.ts holds both to canon.",
+  "version": 1,
+  "habitats": [
+    { "creature": "creature.bone_crawler", "home": "location.bone_yard", "alsoHomes": ["biome.sallow_wastelands"], "explanation": "Bone crawlers build their shells from old fossil pieces, and the Bone Yard is full of them." },
+    { "creature": "creature.cinder_wolf", "home": "biome.red_sky_foothills", "alsoHomes": ["biome.plains"], "explanation": "Cinder wolf packs roam the ashy foothills with heat glowing under their fur." },
+    { "creature": "creature.cloud_whale", "home": "biome.sky_islands", "alsoHomes": [], "explanation": "Cloud whales swim the same high winds that carry the Sky Islands." },
+    { "creature": "creature.echo_hunter", "home": "location.skullwater_cave", "alsoHomes": ["biome.open_sea"], "explanation": "Echo hunters cannot see, so they listen their way through the dark tunnels of Skullwater Cave." },
+    { "creature": "creature.embermoth", "home": "biome.red_sky_foothills", "alsoHomes": ["location.mount_red_sky"], "explanation": "Embermoths hatch in the warm cracks of the foothills." },
+    { "creature": "creature.frost_wyrm", "home": "biome.glacier_of_origins", "alsoHomes": ["biome.frostfang_peaks"], "explanation": "Frost wyrms tunnel through deep glacier ice and nest there." },
+    { "creature": "creature.glassback_crab", "home": "biome.red_sky_foothills", "alsoHomes": ["location.mount_red_sky"], "explanation": "Glassback crabs dig warm burrows in the foothills, and their shells shine like the gems there." },
+    { "creature": "creature.jackalope", "home": "biome.plains", "alsoHomes": ["biome.eastern_plains", "biome.sunward_fields"], "explanation": "Jackalopes treat the roads across the Plains as their very own racetrack." },
+    { "creature": "creature.kavari", "home": "location.skullwater_cave", "alsoHomes": ["biome.open_sea"], "explanation": "The Kavari is found only in Skullwater Cave, where it grows younger and younger until it is an egg again." },
+    { "creature": "creature.legend_dragon", "home": "location.mount_red_sky", "alsoHomes": ["biome.red_sky_foothills"], "explanation": "A legend dragon keeps its lair on or under Mount Red Sky." },
+    { "creature": "creature.loftmire", "home": "biome.whispering_marsh", "alsoHomes": [], "explanation": "A loftmire drifts low over the marsh, shedding sand that falls up instead of down." },
+    { "creature": "creature.mire_mimic", "home": "biome.whispering_marsh", "alsoHomes": [], "explanation": "A mire mimic sits very still in the marsh and pretends to be a log or an old boat." },
+    { "creature": "creature.mosshorn", "home": "biome.enchanted_woods", "alsoHomes": ["location.mosshome"], "explanation": "Mosshorns graze along the healthy paths of the Enchanted Woods, growing moss on their antlers." },
+    { "creature": "creature.reefglider", "home": "biome.mermaid_cove", "alsoHomes": [], "explanation": "Reefgliders glide in slow circles over the healthy reefs of Mermaid Cove." },
+    { "creature": "creature.restless_remains", "home": "location.bone_yard", "alsoHomes": ["biome.sallow_wastelands"], "explanation": "Restless Remains rise from old bones when someone disturbs the Bone Yard's rest." },
+    { "creature": "creature.river_drake", "home": "location.stone_crossing", "alsoHomes": ["biome.eastern_plains"], "explanation": "A river drake claims the deep water at Stone Crossing and asks boats for a toll." },
+    { "creature": "creature.silver_otter", "home": "location.stone_crossing", "alsoHomes": ["biome.eastern_plains", "biome.mermaid_cove"], "explanation": "Silver otters play in the river currents at Stone Crossing and stash shiny things under roots." },
+    { "creature": "creature.snowhorn_goat", "home": "biome.frostfang_peaks", "alsoHomes": ["biome.glacier_of_origins"], "explanation": "Snowhorn goats know safe paths through Frostfang Peaks that no map shows." },
+    { "creature": "creature.will_o_wisp", "home": "biome.whispering_marsh", "alsoHomes": ["biome.enchanted_woods"], "explanation": "A will-o'-wisp glows to life when a strong memory gets tangled in marsh magic." }
+  ]
+}

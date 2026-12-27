@@ -815,6 +815,17 @@ chapter, exactly as a find's.
 `packages/server/src/handlers/camp-befriend-chapters.test.ts` plays each one to the crew owning
 the friend.
 
+## Creature homes: `habitats.json` (#813)
+
+Creature Concentration's habitat mode pairs a creature with its home. `content/habitats.json` has
+one entry per creature in the Field Guide: the `home` the game shows, `alsoHomes` (every other
+place canon puts it, and the biome around a location home) and a one-sentence `explanation`,
+written by a person for a child to hear. After moving a creature in canon, or adding one, update
+its entry: `tools/content/habitats.test.ts` fails when the two disagree.
+
+The game only deals a pair the household has found both halves of. Creatures that share a shown
+home are both left out, and no board offers a home where another of its creatures also lives.
+
 ## Conventions the schema cannot state
 
 - **Player-facing text uses US spelling** (color, gray, traveled, center, defense, realize, mom,
