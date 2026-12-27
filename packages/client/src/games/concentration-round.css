@@ -1,0 +1,126 @@
+/* Creature Concentration (#812): the whole board on a phone, without scrolling sideways. */
+
+.concentration {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.concentration__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.concentration__size,
+.concentration__turn-back {
+  min-block-size: var(--kad-touch-min, 2.75rem);
+  touch-action: manipulation;
+}
+
+.concentration__size.is-on {
+  outline: 0.15em solid var(--kad-gold);
+  font-weight: var(--kad-weight-bold);
+}
+
+/* Room for the button is kept, so the board does not jump when it appears. */
+.concentration__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-block-size: var(--kad-touch-min, 2.75rem);
+}
+
+.concentration__status {
+  flex: 1 1 10rem;
+  margin: 0;
+}
+
+/* Square cards; the width is capped so that the rows fit the screen's height too. */
+.concentration__board {
+  display: grid;
+  grid-template-columns: repeat(var(--concentration-columns), minmax(0, 1fr));
+  gap: 0.4rem;
+  inline-size: 100%;
+  max-inline-size: min(28rem, calc(62vh * var(--concentration-columns) / var(--concentration-rows)));
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.concentration__board li {
+  min-inline-size: 0;
+}
+
+.concentration__card {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  padding: 0.25rem;
+  overflow: hidden;
+  font: inherit;
+  color: var(--kad-ink);
+  border: 0.12em solid #ad8857aa;
+  border-radius: var(--kad-radius-lg);
+  background: linear-gradient(#3c2d42, #20192f);
+  touch-action: manipulation;
+}
+
+.concentration__card.is-up {
+  background: #4a3a58;
+  border-color: #ffe9a8;
+}
+
+.concentration__card.is-matched {
+  border-style: double;
+  border-width: 0.3em;
+}
+
+.concentration__back {
+  font-family: var(--kad-font-display);
+  font-size: 1.8em;
+  color: #e5c281;
+}
+
+/* Laid over the card, so a tall painting or a long name never stretches it. */
+.concentration__face {
+  position: absolute;
+  inset: 0.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.concentration__picture {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 0;
+}
+
+.concentration__picture img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.concentration__name {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: 0.7em;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.concentration__check {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}

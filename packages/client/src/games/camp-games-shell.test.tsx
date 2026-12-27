@@ -68,15 +68,16 @@ describe("CampGames shell (#803)", () => {
     const imgs = [...container.querySelectorAll("img")].map((img) => img.getAttribute("src"));
     expect(imgs.length).toBeGreaterThan(0);
     expect(imgs.every((src) => ["/assets/a.webp", "/assets/b.webp", "/assets/c.webp"].includes(src ?? ""))).toBe(true);
-    expect(screen.getAllByText("This game is still being made.")).toHaveLength(4);
+    expect(screen.getAllByText("This game is still being made.")).toHaveLength(3);
   });
 
   it("hides unfinished games in production", () => {
-    expect(visibleCampGames(CAMP_GAMES, true)).toEqual([]);
-    const { container } = render(<CampGames catalog={catalog()} production />);
+    expect(visibleCampGames(CAMP_GAMES, true).map((game) => game.id)).toEqual(["concentration"]);
+    const unfinished = CAMP_GAMES.filter((game) => !game.finished);
+    const { container } = render(<CampGames catalog={catalog()} games={unfinished} production />);
     expect(container.firstChild).toBeNull();
     const cleaned = vi.fn();
-    render(<CampGames catalog={catalog()} games={[sampleGame(cleaned), ...CAMP_GAMES]} production />);
+    render(<CampGames catalog={catalog()} games={[sampleGame(cleaned), ...unfinished]} production />);
     openGames();
     expect(screen.getByRole("button", { name: "Play Sample Game" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /Hide and Seek/ })).toBeNull();
