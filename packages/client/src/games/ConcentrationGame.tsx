@@ -12,6 +12,10 @@
  *
  * The game picker and shared round controls are #803; until that shell
  * lands this screen takes an optional `onExit` and otherwise stands alone.
+ *
+ * When the household's discoveries hold enough creature-and-home pairs, a mode
+ * control offers the harder matching of #813 (HabitatConcentrationGame).
+ * Switching either way deals a fresh board.
  */
 
 import { useEffect, useMemo, useState } from "react";
@@ -28,6 +32,9 @@ import {
   CONCENTRATION_MIN_PAIRS,
   type ConcentrationState,
 } from "./concentration";
+import { habitatModeAvailable } from "./habitat-concentration";
+import { habitatRelationships } from "./habitat-relationships";
+import { HabitatConcentrationGame } from "./HabitatConcentrationGame";
 import "./ConcentrationGame.css";
 
 /** How long a mismatch stays up to compare before it turns back over. */
@@ -50,6 +57,10 @@ export function ConcentrationGame({
     return deal.ok ? deal.state : null;
   });
 
+  const [mode, setMode] = useState<"pictures" | "homes">("pictures");
+  const relationships = useMemo(() => habitatRelationships(catalog), [catalog]);
+  const homesReady = habitatModeAvailable(relationships);
+
   // A mismatch turns back after the compare pause; leaving, replaying or
   // changing board cancels the pending settle with the effect cleanup.
   useEffect(() => {
@@ -58,10 +69,46 @@ export function ConcentrationGame({
     return () => clearTimeout(timer);
   }, [state]);
 
+  const switchMode = (next: "pictures" | "homes"): void => {
+    if (next === mode) return;
+    setMode(next);
+    // The classic board is dealt afresh too: a half-played round never comes back.
+    const deal = dealConcentration(catalog.pictures, pairs, random);
+    setState(deal.ok ? deal.state : null);
+  };
+  const modePicker = homesReady ? (
+    <div className="concentration__sizes" role="group" aria-label="Game mode">
+      {(["pictures", "homes"] as const).map((option) => (
+        <button
+          key={option}
+          type="button"
+          className="concentration__button"
+          aria-pressed={option === mode}
+          onClick={() => switchMode(option)}
+        >
+          {option === "pictures" ? "Same pictures" : "Creature homes"}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
+  if (mode === "homes" && homesReady) {
+    return (
+      <HabitatConcentrationGame
+        relationships={relationships}
+        modePicker={modePicker}
+        compareMs={CONCENTRATION_COMPARE_MS}
+        onExit={onExit}
+        random={random}
+      />
+    );
+  }
+
   if (!state) {
     return (
       <section className="concentration" aria-label="Creature Concentration">
         <h2>Creature Concentration</h2>
+        {modePicker}
         <p>Find a few more friends and creatures on your adventures, then come back and play.</p>
         {onExit ? (
           <button type="button" className="concentration__button" onClick={onExit}>Back to camp</button>
@@ -91,6 +138,7 @@ export function ConcentrationGame({
   return (
     <section className="concentration" aria-label="Creature Concentration">
       <h2>Creature Concentration</h2>
+      {modePicker}
       <p role="status" aria-live="polite">{status}</p>
       {sizes.length > 1 ? (
         <div className="concentration__sizes" role="group" aria-label="Board size">

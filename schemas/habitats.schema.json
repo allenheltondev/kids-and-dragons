@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kids-and-dragons.local/schemas/habitats.schema.json",
+  "title": "Creature homes",
+  "description": "content/habitats.json: the authored creature-and-home pairs Creature Concentration's harder mode may deal (#813). Mirrors HabitatCatalog in packages/shared/src/types/habitats.ts; where the two disagree, the TypeScript type wins. validate-content.ts checks every id against content/field-guide.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pairs"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["creature", "habitat", "explanation"],
+        "properties": {
+          "creature": { "type": "string", "pattern": "^creature\\.[a-z0-9_]+$" },
+          "habitat": { "type": "string", "pattern": "^(biome|location)\\.[a-z0-9_]+$" },
+          "explanation": { "type": "string", "pattern": "\\S", "maxLength": 120 }
+        }
+      }
+    }
+  }
+}

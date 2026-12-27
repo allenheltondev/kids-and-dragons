@@ -1,0 +1,55 @@
+{
+  "$comment": "Creature homes for Creature Concentration's harder mode (#813). Every pair is true in canon (the creature's primary_locations or the place's inhabitants), and the list as a whole leaves one partner per card: no creature here also lives in another pair's home. tools/content/habitats.test.ts holds it to both. An explanation names only its own creature and home.",
+  "pairs": [
+    {
+      "creature": "creature.cloud_whale",
+      "habitat": "biome.sky_islands",
+      "explanation": "Cloud whales swim the same high winds that carry the Sky Islands."
+    },
+    {
+      "creature": "creature.mosshorn",
+      "habitat": "location.mosshome",
+      "explanation": "Mosshorns graze among the old trees and mossy gardens of MossHome."
+    },
+    {
+      "creature": "creature.jackalope",
+      "habitat": "biome.sunward_fields",
+      "explanation": "Jackalopes are quick hoppers that live in the meadows of the Sunward Fields."
+    },
+    {
+      "creature": "creature.snowhorn_goat",
+      "habitat": "biome.frostfang_peaks",
+      "explanation": "Snowhorn goats climb safe paths through the icy Frostfang Peaks."
+    },
+    {
+      "creature": "creature.embermoth",
+      "habitat": "biome.red_sky_foothills",
+      "explanation": "Embermoths hatch in the warm cracks of the Red Sky Foothills."
+    },
+    {
+      "creature": "creature.mire_mimic",
+      "habitat": "biome.whispering_marsh",
+      "explanation": "A mire mimic hides in the Whispering Marsh by looking like a log or a patch of ground."
+    },
+    {
+      "creature": "creature.river_drake",
+      "habitat": "location.stone_crossing",
+      "explanation": "A river drake claims the deep water under the bridge at Stone Crossing."
+    },
+    {
+      "creature": "creature.bone_crawler",
+      "habitat": "location.bone_yard",
+      "explanation": "Bone crawlers build their shells from old bits of bone in the Bone Yard."
+    },
+    {
+      "creature": "creature.echo_hunter",
+      "habitat": "location.skullwater_cave",
+      "explanation": "An echo hunter cannot see, so it listens its way through Skullwater Cave."
+    },
+    {
+      "creature": "creature.reefglider",
+      "habitat": "biome.mermaid_cove",
+      "explanation": "Reefgliders glide in bright groups around the warm coral of Mermaid Cove."
+    }
+  ]
+}

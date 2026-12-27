@@ -139,6 +139,7 @@ content/
   world.json                     where every place is on the realm map    → WorldMap       (generated)
   help.json                      the words behind every "?" and long-press → HelpContent   (#256)
   camp.json                      the camp's pieces, shops, kit and friends → CampCatalog   (#618)
+  habitats.json                  creature homes for the matching game      → HabitatCatalog (#813)
   campaigns/<id>.json            a story arc, listing its chapters        → Campaign
   chapters/<id>.json             one ~30-minute sitting                   → Chapter
   maps/<id>.json                 encounter boards — rows + spawn points   → EncounterMap
@@ -814,6 +815,14 @@ chapter, exactly as a find's.
 `tools/content/camp-befriends.test.mjs` holds every authored befriending to these rules, and
 `packages/server/src/handlers/camp-befriend-chapters.test.ts` plays each one to the crew owning
 the friend.
+
+## Creature homes: `habitats.json` (#813)
+
+The creature-and-home pairs Creature Concentration's harder mode deals. A pair is an id for a
+Field Guide creature, an id for a place, and one short line a child reads when they match. It deals
+only once the household has discovered both. Every pair must be true in canon, and no creature in
+the file may also live in another pair's home, so each card has one partner
+(`tools/content/habitats.test.ts`). The line names only its own creature and home.
 
 ## Conventions the schema cannot state
 

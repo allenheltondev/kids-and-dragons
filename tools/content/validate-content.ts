@@ -65,6 +65,7 @@ import { MILESTONE_KIT_PIECES } from "../../packages/shared/src/camp-milestones.
 import type { AuthoredEnemySpec, Bestiary } from "../../packages/shared/src/bestiary.ts";
 import type { AbilityCatalog } from "../../packages/shared/src/encounter.ts";
 import type { FieldGuide } from "../../packages/shared/src/field-guide.ts";
+import type { HabitatCatalog } from "../../packages/shared/src/types/habitats.ts";
 import type { GraphProof } from "../../packages/shared/src/graph-proof.ts";
 import type { HelpContent } from "../../packages/shared/src/help.ts";
 import type { CampCatalog } from "../../packages/shared/src/types/camp.ts";
@@ -411,7 +412,7 @@ function describe(err: ErrorObject): string {
 
 // ----------------------------------------------------------------------------- schema pass
 
-const SCHEMA_NAMES = ["rules", "items", "chapter", "campaign", "map", "abilities", "world", "help", "camp", "looks", "trivia", "trivia-ladder", "voice-script", "voice-cast", "voice-lexicon"] as const;
+const SCHEMA_NAMES = ["rules", "items", "chapter", "campaign", "map", "abilities", "world", "help", "camp", "looks", "trivia", "trivia-ladder", "habitats", "voice-script", "voice-cast", "voice-lexicon"] as const;
 type SchemaName = (typeof SCHEMA_NAMES)[number];
 const AJV_OPTIONS = { allErrors: true, strict: true, allowUnionTypes: true } as const;
 
@@ -2408,6 +2409,7 @@ function check(rep: Report): void {
   rep.under("camp", () => checkCamp(rep, ajv, chaptersById, brokenChapterIds, new Set(loadedCampaigns.map(({ campaign }) => campaign.id))));
   rep.under("looks", () => checkLooks(rep, ajv, rules, new Set(loadedCampaigns.map(({ campaign }) => campaign.id)), chaptersById));
   rep.under("trivia", () => checkTrivia(rep, ajv, fieldGuide));
+  rep.under("habitats", () => checkHabitats(rep, ajv, fieldGuide));
 }
 
 /**
@@ -2464,6 +2466,48 @@ function checkTrivia(rep: Report, ajv: Schemas, fieldGuide: FieldGuide | null): 
     const l = ladder as { rungs: unknown[]; firstTry: unknown[] };
     rep.ok(`${TRIVIA_DIR}  trivia  (${count} question(s) in ${files.length} group(s); ladder of ${l.rungs.length} rung(s), ${l.firstTry.length} first-try)`);
   }
+}
+
+/**
+ * The creature homes of Creature Concentration's harder mode (#813): the
+ * schema, then every id against the Field Guide, each with a picture, and no
+ * creature, home or picture used twice, so a card never has two partners.
+ */
+function checkHabitats(rep: Report, ajv: Schemas, fieldGuide: FieldGuide | null): void {
+  rep.section("habitats");
+  const path = "content/habitats.json";
+  const catalog = rep.set.has(path) ? readJson<HabitatCatalog>(rep, path) : null;
+  if (!catalog) {
+    rep.fail(path, "", `${path} is missing`, "Creature Concentration's creature homes live there.");
+    return;
+  }
+  if (!validateAgainstSchema(rep, ajv, "habitats", path, catalog) || !fieldGuide?.entries) return;
+  const exists = quizPictureExists(rep);
+  const ids = new Set<string>();
+  const pictures = new Set<string>();
+  let ok = true;
+  catalog.pairs.forEach((pair, i) => {
+    for (const [side, category] of [["creature", "creatures"], ["habitat", "places"]] as const) {
+      const id = pair[side];
+      const at = `/pairs/${i}/${side}`;
+      const bad = (problem: string, hint: string): void => {
+        ok = false;
+        rep.fail(path, at, problem, hint);
+      };
+      const entry = fieldGuide.entries[id];
+      if (!entry || entry.category !== category) {
+        bad(`"${id}" is not a ${category} entry of content/field-guide.json`, "Use a canon id the Field Guide holds.");
+        continue;
+      }
+      if (ids.has(id)) bad(`"${id}" is used by two pairs`, "One partner per card: drop one of the pairs.");
+      ids.add(id);
+      const art = entry.art?.replace(/^\//, "");
+      if (!art || !exists(art)) bad(`"${id}" has no picture`, "Only pictured entries can be dealt as cards.");
+      else if (pictures.has(art)) bad(`"${id}" shares its picture with another card`, "Two cards that look alike have two partners.");
+      else pictures.add(art);
+    }
+  });
+  if (ok) rep.ok(`${path}  habitats  (${catalog.pairs.length} creature home(s))`);
 }
 
 /**
